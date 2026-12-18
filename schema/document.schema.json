@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voltview.co.uk/schemas/bill-document/1.0",
+  "title": "VoltView parsed bill document",
+  "description": "One supplier document (bill or credit note). Money is integer pence; credits are negative. Quantities and rates are decimal strings exactly as printed. Dates are ISO 8601.",
+  "type": "object",
+  "required": ["schema_version", "source", "document", "charges", "totals", "extraction", "validation"],
+  "$defs": {
+    "pence": {"type": ["integer", "null"], "description": "Integer pence. Negative for credits."},
+    "decimal": {"type": "string", "pattern": "^-?\\d+(\\.\\d+)?$"},
+    "date": {"type": ["string", "null"], "format": "date"},
+    "read_point": {
+      "type": "object",
+      "required": ["date", "value", "type"],
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "value": {"type": "integer"},
+        "type": {"enum": ["actual", "estimated", "customer"]}
+      }
+    },
+    "flag": {
+      "type": "object",
+      "required": ["code", "severity", "message", "action"],
+      "properties": {
+        "code": {"type": "string", "description": "Stable machine code, e.g. LINE_AMOUNT_MISMATCH"},
+        "severity": {"enum": ["error", "warning", "info"]},
+        "field": {"type": ["string", "null"]},
+        "expected": {},
+        "found": {},
+        "message": {"type": "string", "description": "Plain-English description for the customer"},
+        "action": {"type": "string", "description": "What a person should do about it"}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "source": {
+      "type": "object",
+      "properties": {
+        "filename": {"type": "string"},
+        "sha256": {"type": "string", "description": "Used to spot the same file sent twice"},
+        "pages": {"type": ["integer", "null"]}
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["document_type", "status"],
+      "properties": {
+        "supplier": {"type": ["string", "null"]},
+        "document_type": {"enum": ["invoice", "credit_note", "statement", "electricity_or_gas_bill", "water_bill_unknown_layout", "unknown", "not_a_bill"]},
+        "status": {
+          "enum": ["current", "replacement", "cancelled", "credit_note", "duplicate", "needs_review", "rejected"],
+          "description": "Only 'current' and 'replacement' invoices count towards totals."
+        },
+        "document_number": {"type": ["string", "null"]},
+        "issue_date": {"$ref": "#/$defs/date"},
+        "due_date": {"$ref": "#/$defs/date"},
+        "account_number": {"type": ["string", "null"]},
+        "customer_name": {"type": ["string", "null"]},
+        "period": {
+          "type": ["object", "null"],
+          "properties": {"start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}, "days": {"type": "integer"}}
+        },
+        "links": {
+          "type": "object",
+          "description": "How credit notes and replacement bills relate.",
+          "properties": {
+            "cancels": {"type": ["string", "null"], "description": "On a credit note: the bill it cancels"},
+            "cancelled_by": {"type": ["string", "null"], "description": "On a cancelled bill: the credit note"},
+            "replaces": {"type": ["string", "null"], "description": "On a replacement bill: the bill it replaces"},
+            "replaced_by": {"type": ["string", "null"], "description": "On a cancelled bill: its replacement"}
+          }
+        },
+        "supplier_note": {"type": ["string", "null"]}
+      }
+    },
+    "supply": {
+      "type": "object",
+      "properties": {
+        "site_address": {"type": ["string", "null"]},
+        "supply_points": {"type": "array", "items": {"type": "object", "properties": {"service": {"enum": ["water", "wastewater"]}, "spid": {"type": "string"}}}},
+        "tariffs": {"type": "array", "items": {"type": "string"}},
+        "meters": {"type": "array", "items": {"type": "object", "properties": {
+          "serial": {"type": "string"}, "size_mm": {"type": ["integer", "null"]},
+          "return_to_sewer_pct": {"$ref": "#/$defs/decimal"}}}}
+      }
+    },
+    "meter_reads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["meter_serial", "from", "to", "consumption_m3"],
+        "properties": {
+          "meter_serial": {"type": "string"},
+          "from": {"$ref": "#/$defs/read_point"},
+          "to": {"$ref": "#/$defs/read_point"},
+          "consumption_m3": {"$ref": "#/$defs/decimal"},
+          "source": {"type": "object", "properties": {"page": {"type": ["integer", "null"]}}}
+        }
+      }
+    },
+    "charges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["service", "charge_type", "description", "quantity", "unit", "unit_rate_gbp", "net_pence"],
+        "properties": {
+          "service": {"enum": ["water", "wastewater", "other"]},
+          "charge_type": {"enum": ["volumetric", "standing", "area_based", "trade_effluent", "other"]},
+          "description": {"type": "string"},
+          "charge_basis": {"enum": ["retail", "wholesale", null]},
+          "quantity": {"$ref": "#/$defs/decimal"},
+          "unit": {"type": "string", "description": "m3, day, m2 ..."},
+          "unit_rate_gbp": {"$ref": "#/$defs/decimal"},
+          "net_pence": {"$ref": "#/$defs/pence"},
+          "vat_code": {"type": ["string", "null"]},
+          "vat_pence": {"$ref": "#/$defs/pence"},
+          "gross_pence": {"$ref": "#/$defs/pence"},
+          "source": {"type": "object", "properties": {"page": {"type": ["integer", "null"]}}}
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "description": "As charged on page 1, which is what the customer pays.",
+      "properties": {
+        "water_pence": {"$ref": "#/$defs/pence"},
+        "wastewater_pence": {"$ref": "#/$defs/pence"},
+        "sundry_pence": {"$ref": "#/$defs/pence"},
+        "net_pence": {"$ref": "#/$defs/pence"},
+        "vat_pence": {"$ref": "#/$defs/pence"},
+        "gross_pence": {"$ref": "#/$defs/pence"},
+        "detail_page_gross_pence": {"$ref": "#/$defs/pence", "description": "Total printed on the detail page, kept so disagreements are visible"}
+      }
+    },
+    "account": {
+      "type": "object",
+      "properties": {
+        "previous_balance_pence": {"$ref": "#/$defs/pence"},
+        "payments_received_pence": {"$ref": "#/$defs/pence"},
+        "balance_brought_forward_pence": {"$ref": "#/$defs/pence"},
+        "amount_due_pence": {"$ref": "#/$defs/pence"},
+        "transactions": {"type": "array", "items": {"type": "object", "properties": {
+          "type": {"enum": ["payment", "credit_note", "replacement_invoice"]},
+          "reference": {"type": "string"}, "amount_pence": {"$ref": "#/$defs/pence"}, "date": {"$ref": "#/$defs/date"}}}}
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "properties": {
+        "method": {"enum": ["template", "ai", "none"]},
+        "template": {"type": "string"},
+        "model": {"type": "string"},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "parser_version": {"type": "string"}
+      }
+    },
+    "validation": {
+      "type": "object",
+      "required": ["status", "flags"],
+      "properties": {
+        "status": {"enum": ["ok", "check", "needs_review"]},
+        "flags": {"type": "array", "items": {"$ref": "#/$defs/flag"}}
+      }
+    }
+  }
+}

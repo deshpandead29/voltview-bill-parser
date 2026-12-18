@@ -1,0 +1,29 @@
+{
+  "_about": "Columns for the Bills tab. 'field' pulls a value from the parsed bill; 'value' writes the same text on every row (site names, cost centres). Reorder, rename or remove columns freely. Money and m3 columns get a total row automatically.",
+  "sheet_name": "Bills",
+  "columns": [
+    {"header": "Bill month", "field": "bill_month"},
+    {"header": "Status", "field": "status_plain"},
+    {"header": "Include in totals", "field": "include_in_totals"},
+    {"header": "Document", "field": "document_type_plain"},
+    {"header": "Document number", "field": "document_number"},
+    {"header": "Issue date", "field": "issue_date"},
+    {"header": "Period from", "field": "period_start"},
+    {"header": "Period to", "field": "period_end"},
+    {"header": "Days", "field": "days"},
+    {"header": "Water used (m3)", "field": "water_m3"},
+    {"header": "Water (£)", "field": "water_gbp"},
+    {"header": "Wastewater (£)", "field": "wastewater_gbp"},
+    {"header": "Other charges (£)", "field": "sundry_gbp"},
+    {"header": "VAT (£)", "field": "vat_gbp"},
+    {"header": "Total (£)", "field": "total_gbp"},
+    {"header": "Amount due (£)", "field": "amount_due_gbp"},
+    {"header": "Month-end reading", "field": "closing_read_type"},
+    {"header": "Checks", "field": "checks_plain"},
+    {"header": "Supplier", "field": "supplier"},
+    {"header": "Account", "field": "account_number"},
+    {"header": "Site address", "field": "site_address"},
+    {"header": "Meter", "field": "meter_serial"},
+    {"header": "Source file", "field": "source_file"}
+  ]
+}

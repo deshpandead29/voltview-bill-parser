@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "filename": "2025-03-10_20010472004.pdf",
+    "sha256": "8c833d6bd7458a44423b537b7907e1ea2e0ca1ebd2438aef0fbaa48282dd2ac7",
+    "pages": 4
+  },
+  "document": {
+    "supplier": "Unicorn Water",
+    "document_type": "invoice",
+    "document_number": "20010472004",
+    "issue_date": "2025-03-10",
+    "due_date": null,
+    "account_number": "7042861",
+    "customer_name": "CLOUDBERRY HOSPITALITY LIMITED",
+    "period": {
+      "start": "2025-02-01",
+      "end": "2025-02-28",
+      "days": 28
+    },
+    "detail_page_period": {
+      "start": "2025-02-01",
+      "end": "2025-02-28"
+    },
+    "links": {
+      "cancels": null,
+      "replaces": "20010472003",
+      "replacement_for_credit_note": "30000158001"
+    },
+    "supplier_note": "Revised charges following a verified closing reading. Invoice 20010472003 was cancelled by credit note 30000158001.",
+    "status": "replacement"
+  },
+  "supply": {
+    "site_address": "17 LANTERN QUAY, MERROWVALE, ZZ4 7QX",
+    "supply_points": [
+      {
+        "service": "wastewater",
+        "spid": "9900042861S25"
+      },
+      {
+        "service": "water",
+        "spid": "9900042861W17"
+      }
+    ],
+    "tariffs": [
+      "Retail Default Sewerage (England)",
+      "Retail Default Water (England)"
+    ],
+    "meters": [
+      {
+        "serial": "980764231",
+        "size_mm": 15,
+        "consumption_m3": "219",
+        "return_to_sewer_pct": "95.00"
+      }
+    ]
+  },
+  "meter_reads": [
+    {
+      "meter_serial": "980764231",
+      "from": {
+        "date": "2025-02-01",
+        "value": 14857,
+        "type": "estimated"
+      },
+      "to": {
+        "date": "2025-02-23",
+        "value": 15029,
+        "type": "actual"
+      },
+      "consumption_m3": "172",
+      "source": {
+        "page": 4
+      }
+    },
+    {
+      "meter_serial": "980764231",
+      "from": {
+        "date": "2025-02-23",
+        "value": 15029,
+        "type": "actual"
+      },
+      "to": {
+        "date": "2025-03-01",
+        "value": 15076,
+        "type": "actual"
+      },
+      "consumption_m3": "47",
+      "source": {
+        "page": 4
+      }
+    }
+  ],
+  "charges": [
+    {
+      "service": "wastewater",
+      "charge_type": "volumetric",
+      "description": "Metered Foul Sewerage Volumetric",
+      "charge_basis": "retail",
+      "quantity": "163.4",
+      "unit": "m3",
+      "unit_rate_gbp": "1.692500",
+      "net_pence": 27655,
+      "vat_code": "Z",
+      "vat_pence": 0,
+      "gross_pence": 27655,
+      "source": {
+        "page": 4
+      }
+    },
+    {
+      "service": "wastewater",
+      "charge_type": "volumetric",
+      "description": "Metered Foul Sewerage Volumetric",
+      "charge_basis": "retail",
+      "quantity": "44.65",
+      "unit": "m3",
+      "unit_rate_gbp": "1.692500",
+      "net_pence": 7557,
+      "vat_code": "Z",
+      "vat_pence": 0,
+      "gross_pence": 7557,
+      "source": {
+        "page": 4
+      }
+    },
+    {
+      "service": "water",
+      "charge_type": "volumetric",
+      "description": "Potable Water Volumetric",
+      "charge_basis": "retail",
+      "quantity": "172",
+      "unit": "m3",
+      "unit_rate_gbp": "2.472200",
+      "net_pence": 42522,
+      "vat_code": "Z",
+      "vat_pence": 0,
+      "gross_pence": 42522,
+      "source": {
+        "page": 4
+      }
+    },
+    {
+      "service": "water",
+      "charge_type": "volumetric",
+      "description": "Potable Water Volumetric",
+      "charge_basis": "retail",
+      "quantity": "47",
+      "unit": "m3",
+      "unit_rate_gbp": "2.472200",
+      "net_pence": 11619,
+      "vat_code": "Z",
+      "vat_pence": 0,
+      "gross_pence": 11619,
+      "source": {
+        "page": 4
+      }
+    },
+    {
+      "service": "wastewater",
+      "charge_type": "standing",
+      "description": "Metered Foul Sewerage Metering",
+      "charge_basis": "retail",
+      "quantity": "28",
+      "unit": "day",
+      "unit_rate_gbp": "0.228192",
+      "net_pence": 639,
+      "vat_code": "Z",
+      "vat_pence": 0,
+      "gross_pence": 639,
+      "source": {
+        "page": 4
+      }
+    }
+  ],
+  "totals": {
+    "water_pence": 54141,
+    "wastewater_pence": 35851,
+    "sundry_pence": 0,
+    "net_pence": 89992,
+    "vat_pence": 0,
+    "gross_pence": 89992,
+    "detail_page_gross_pence": 89992,
+    "source": {
+      "page": 1
+    }
+  },
+  "account": {
+    "previous_balance_pence": 0,
+    "payments_received_pence": 0,
+    "balance_brought_forward_pence": 0,
+    "transactions": [],
+    "amount_due_pence": 89992
+  },
+  "extraction": {
+    "method": "template",
+    "template": "unicorn_water@1.0",
+    "confidence": "high",
+    "parser_version": "0.1.0"
+  },
+  "validation": {
+    "status": "ok",
+    "flags": []
+  }
+}

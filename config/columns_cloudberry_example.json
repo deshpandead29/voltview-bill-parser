@@ -1,0 +1,19 @@
+{
+  "_about": "EXAMPLE ONLY. Shows how Hannah's existing spreadsheet layout would be matched once she shares it: her column names, her order, plus fixed site and cost-centre columns. The site name and cost centre below are placeholders.",
+  "sheet_name": "Water bills",
+  "columns": [
+    {"header": "Site", "value": "Lantern Quay"},
+    {"header": "Cost centre", "value": "CC-TBC"},
+    {"header": "Month", "field": "bill_month"},
+    {"header": "Supplier", "field": "supplier"},
+    {"header": "Invoice no.", "field": "document_number"},
+    {"header": "Invoice date", "field": "issue_date"},
+    {"header": "Usage m3", "field": "water_m3"},
+    {"header": "Net £", "field": "net_gbp"},
+    {"header": "VAT £", "field": "vat_gbp"},
+    {"header": "Gross £", "field": "total_gbp"},
+    {"header": "Estimated?", "field": "closing_read_type"},
+    {"header": "Use in accruals", "field": "include_in_totals"},
+    {"header": "Notes", "field": "status_plain"}
+  ]
+}
