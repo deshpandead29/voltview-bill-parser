@@ -8,17 +8,24 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 
 | Path | What it is |
 |---|---|
-| `outputs/Cloudberry water bills.xlsx` | The spreadsheet for Hannah. Tabs: Start here, Bills, Monthly, Things to check, Usage trend, Charge lines, Meter readings |
+| `dashboard/` | The dashboard Hannah gets as a link: two tabs, "What needs you" (one decision, the leak, other findings) and "Check payments" (tick each payment off against the bank, with the bill and its proof side by side). `build_data.py` builds its data from `outputs/batch.json`; `index.html` is the page. Why it looks the way it does: `docs/DASHBOARD_REDESIGN.md` |
+| `outputs/Cloudberry water bills.xlsx` | The spreadsheet for Hannah. Tabs ordered by who uses them. Hannah's: **To approve** (only what needs her; the 27 bills already paid or cancelled are folded underneath, each with an Open link to the PDF), **Worth a look**, **Your bills**, **Usage trend**. Then grey evidence tabs for a checker: Bill details, Monthly, Charge lines, Meter readings, All checks. Run the CLI to copy the PDFs into `outputs/Bills/` so the links work |
 | `outputs/json/` | One JSON file per document, in the format the API returns |
 | `outputs/batch.json` | All documents plus the checks run across bills and the findings |
 | `outputs/cloudberry_layout_example/` | The same data in an example of the customer's own column layout (see `config/`) |
 | `schema/document.schema.json` | The output contract (JSON Schema) |
+| `docs/HOW_THIS_WORKS.md` | One page for Hannah's team: what we do, what we never do, how to check us, and the trust plan |
+| `docs/MANUAL_RUN.md` | What happened when the job was done by hand first, and what it changed |
+| `config/accounts.example.json` | Per-account settings the bills don't contain, such as payment method |
 | `docs/SPEC.md` | How the output is structured and why, the API, and the list of checks |
 | `docs/DOCUMENT_HANDLING.md` | What happens to each kind of document the parser might be sent |
+| `docs/AI_FALLBACK_LIVE_RUN.md` | The AI fallback run live on 4 bills: what it got right, and the 3 problems the live run exposed and their fixes |
 | `docs/hostile_test_results.md` | A real run with 8 awkward files added (duplicate, scan, missing page, other supplier, and others) |
+| `docs/REAL_BILLS_TEST.md` | 13 real and sample bills from six other suppliers (Wave, Water Plus, United Utilities, TotalEnergies, Corona, EDF), with and without the AI reader |
+| `docs/REVIEW_FIXES.md` | What three independent reviews (VoltView, Hannah, her bills checker) found, and what was fixed |
 | `voltview_bills/` | The code: `extract` → `templates/` or `ai_fallback` → `validate` → `insights` → `export_xlsx` |
 | `api.py` | A local HTTP API (FastAPI) |
-| `tests/` | Tests, plus the script that builds the awkward test files |
+| `tests/` | 36 tests, the script that builds the awkward test files, and `tests/followup/` (documents from the review: an overcharge, a re-saved duplicate, a second site, a supplier letter, a scanned page, an underpayment) |
 
 ## Run it
 
@@ -26,7 +33,7 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 pip install -r requirements.txt
 
 # Parse a folder and write the JSON and the spreadsheet
-python -m voltview_bills.cli samples outputs --no-ai
+python -m voltview_bills.cli samples outputs --no-ai --as-of 2026-12-21
 
 # The same, using the customer's own column layout
 python -m voltview_bills.cli samples outputs/custom --no-ai --columns config/columns_cloudberry_example.json
@@ -51,7 +58,10 @@ The AI fallback for unfamiliar layouts only runs when `ANTHROPIC_API_KEY` is set
   - Aug 2026: one line shows £485.49 where 228 × £2.0925 = £477.09.
   - Oct 2025: the detail page total is £1,213.03, against £1,200.53 charged.
 - Findings across all the bills:
-  - Water use is up about 430 litres a day against last year, by the same amount in every period. That looks like a leak, roughly £790 a year.
-  - 22 of 24 bills end on an estimated reading, and both February estimates were more than double the real use.
-  - Prices rose about 11–12% in each of April 2025 and April 2026.
-- Speed: about 0.13 seconds per document on the fixed-rules path.
+  - Water use is up about 430 litres a day against last year, by the same amount in every period. That looks like a leak: about £790 a year, or about £480 if it's an underground pipe and the sewerage part is claimed back.
+  - 22 of 24 bills end on an estimated reading, and both February estimates were about double the real use.
+  - Prices rose about 12% in April 2025 and 11% in April 2026.
+- Payment status: 23 bills are shown as paid, each with where the payment was seen. 2 are cancelled and 2 are credit notes. The newest bill (£1,278.72, due 15 December) is held with one question: does the account pay by Direct Debit or bank transfer?
+- Every bill carries its own list of checks and results (17 per bill). 26 pass everything, and the 2 that contradict themselves fail one check each.
+- A second read of every PDF with a different library (`tools/crosscheck.py`) matches the parser on all 140 fields compared.
+- Speed: about 0.15 seconds per document on the fixed-rules path.

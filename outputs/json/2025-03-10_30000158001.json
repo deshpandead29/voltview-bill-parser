@@ -200,6 +200,73 @@
   },
   "validation": {
     "status": "ok",
-    "flags": []
+    "flags": [],
+    "checks": [
+      {
+        "check": "Bill number, dates and account number all found",
+        "result": "passed"
+      },
+      {
+        "check": "Each charge line: quantity x rate = amount",
+        "result": "passed"
+      },
+      {
+        "check": "VAT on each line matches its VAT code",
+        "result": "passed"
+      },
+      {
+        "check": "Charge lines add up to the water and wastewater totals on page 1",
+        "result": "passed"
+      },
+      {
+        "check": "All charge lines together explain the bill total",
+        "result": "passed"
+      },
+      {
+        "check": "Page 1 charges add up to the page 1 total",
+        "result": "passed"
+      },
+      {
+        "check": "Detail page total matches page 1",
+        "result": "passed"
+      },
+      {
+        "check": "Meter readings: closing minus opening = usage",
+        "result": "passed"
+      },
+      {
+        "check": "Water charged = water the meter recorded",
+        "result": "passed"
+      },
+      {
+        "check": "Sewerage charged = water used x return-to-sewer %",
+        "result": "passed"
+      },
+      {
+        "check": "Standing charge days = days in the billing period",
+        "result": "passed"
+      },
+      {
+        "check": "Readings cover exactly the billing period",
+        "result": "passed"
+      },
+      {
+        "check": "Not a duplicate of another file",
+        "result": "passed"
+      },
+      {
+        "check": "Credit note matches the bill it cancels",
+        "result": "passed"
+      }
+    ]
+  },
+  "payment": {
+    "status": "credit",
+    "recommendation": "do_not_pay",
+    "paid_on": null,
+    "paid_pence": null,
+    "reason": "Credit note. It cancels bill 20010472003, so nothing is paid.",
+    "evidence": null,
+    "question": null
   }
 }

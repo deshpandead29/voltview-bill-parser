@@ -210,6 +210,86 @@
   },
   "validation": {
     "status": "ok",
-    "flags": []
+    "flags": [],
+    "checks": [
+      {
+        "check": "Bill number, dates and account number all found",
+        "result": "passed"
+      },
+      {
+        "check": "Each charge line: quantity x rate = amount",
+        "result": "passed"
+      },
+      {
+        "check": "VAT on each line matches its VAT code",
+        "result": "passed"
+      },
+      {
+        "check": "Charge lines add up to the water and wastewater totals on page 1",
+        "result": "passed"
+      },
+      {
+        "check": "All charge lines together explain the bill total",
+        "result": "passed"
+      },
+      {
+        "check": "Page 1 charges add up to the page 1 total",
+        "result": "passed"
+      },
+      {
+        "check": "Detail page total matches page 1",
+        "result": "passed"
+      },
+      {
+        "check": "Meter readings: closing minus opening = usage",
+        "result": "passed"
+      },
+      {
+        "check": "Water charged = water the meter recorded",
+        "result": "passed"
+      },
+      {
+        "check": "Sewerage charged = water used x return-to-sewer %",
+        "result": "passed"
+      },
+      {
+        "check": "Standing charge days = days in the billing period",
+        "result": "passed"
+      },
+      {
+        "check": "Readings cover exactly the billing period",
+        "result": "passed"
+      },
+      {
+        "check": "Amount due = this bill + balance brought forward",
+        "result": "passed"
+      },
+      {
+        "check": "Balance carried over correctly from the last bill",
+        "result": "passed"
+      },
+      {
+        "check": "Not a duplicate of another file",
+        "result": "passed"
+      },
+      {
+        "check": "Opening reading = previous bill's closing reading",
+        "result": "passed"
+      },
+      {
+        "check": "Doesn't overlap another bill's period",
+        "result": "passed"
+      }
+    ]
+  },
+  "payment": {
+    "status": "paid",
+    "paid_on": "2026-10-15",
+    "paid_pence": 139511,
+    "seen_on": "Bill 20010472025, page 3",
+    "evidence": "Payment of £1,395.11 on 15/10/2026 shown on bill 20010472025 page 3.",
+    "recommendation": "do_not_pay",
+    "reason": "Already paid.",
+    "question": null
   }
 }

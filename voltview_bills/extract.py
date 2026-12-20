@@ -39,6 +39,18 @@ class PdfDoc:
     def all_text(self) -> str:
         return "\n".join(self.text(i) for i in range(self.page_count))
 
+    def pages_without_text(self) -> list[int]:
+        """1-based page numbers with (almost) no text layer: scans or photos."""
+        return [i + 1 for i in range(self.page_count) if len(self.text(i).strip()) < 40]
+
+    def rotated_pages(self) -> list[int]:
+        """1-based page numbers turned sideways or upside down."""
+        out = []
+        for i, page in enumerate(self._pdf.pages):
+            if (getattr(page, "rotation", 0) or 0) % 360:
+                out.append(i + 1)
+        return out
+
     def page_size(self, page_index: int) -> tuple[float, float]:
         p = self._pdf.pages[page_index]
         return p.width, p.height
@@ -48,7 +60,9 @@ class PdfDoc:
             self._pdf.close()
 
 
-def open_document(filename: str, data: bytes) -> PdfDoc:
+def open_document(filename: str, data: bytes, allow_scanned: bool = False) -> PdfDoc:
+    """allow_scanned=True keeps image-only PDFs open so they can go to the AI reader,
+    which reads page images. Without it, an image-only PDF is refused."""
     sha = hashlib.sha256(data).hexdigest()
     if not data.startswith(b"%PDF"):
         raise UnreadableDocument("NOT_A_PDF", "The file is not a PDF.")
@@ -61,7 +75,7 @@ def open_document(filename: str, data: bytes) -> PdfDoc:
     pdf = pdfplumber.open(io.BytesIO(data))
     doc = PdfDoc(filename=filename, data=data, sha256=sha, page_count=len(pdf.pages), _pdf=pdf)
     text_chars = sum(len(doc.text(i).strip()) for i in range(doc.page_count))
-    if text_chars < 50:
+    if text_chars < 50 and not allow_scanned:
         doc.close()
         raise UnreadableDocument(
             "NO_TEXT_LAYER",

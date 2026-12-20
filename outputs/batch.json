@@ -9,15 +9,23 @@
     "duplicates_ignored": 0,
     "needs_review": 0,
     "total_billed_pence": 3025210,
-    "total_water_m3": "6434"
+    "total_water_m3": "6434",
+    "as_of": "2026-12-21",
+    "to_pay": 0,
+    "to_pay_pence": 0,
+    "on_hold": 1,
+    "on_hold_pence": 127872,
+    "to_query": 0,
+    "already_paid": 23
   },
   "insights": [
     {
       "code": "LIKELY_CONTINUOUS_USE",
-      "title": "Water use is up by a constant amount every day, which looks like a leak",
-      "message": "In every one of the last 11 comparable reading periods, the site used about 428 litres a day more than the same period a year earlier (406 to 452 litres). The increase is the same in summer and winter, which is what a leak or something left running looks like. Busier trading would push summer up more than winter.",
-      "action": "Read the meter when the site closes and again before it opens, with nothing running. If the reading moves, call a plumber, then ask Unicorn for a leak allowance once it's fixed.",
+      "title": "Water use is up by a steady amount every day, which could be a leak or something left running",
+      "message": "In every one of the last 11 comparable reading periods, the site used about 428 litres a day more than the same period a year earlier (406 to 452 litres). The increase is the same in summer and winter, which is what a leak or something left running looks like. Busier trading would push summer up more than winter. At today's prices that's about £791 a year. If it turns out to be an underground pipe, the water never reaches the sewer, so the sewerage part can usually be claimed back, leaving about £480.",
+      "action": "Pick the quietest two hours (for a hotel, usually the middle of the night), make sure nothing is using water, and read the meter (serial 980764231) at the start and the end. If the reading moves, call a plumber. If the leak is on an underground pipe, ask Unicorn for a leak allowance once it's fixed; leaks on fittings inside the building usually aren't covered.",
       "impact_gbp_per_year": 791,
+      "impact_low_gbp_per_year": 480,
       "extra_m3_per_year": 156.0,
       "confidence": "likely, not confirmed",
       "seen_since": "2025-12-21",
@@ -110,12 +118,13 @@
           "litres_per_day_last_year": 7938,
           "difference_litres_per_day": 438
         }
-      ]
+      ],
+      "account_number": "7042861"
     },
     {
       "code": "ESTIMATED_READINGS",
       "title": "Most bills end on an estimated reading, and some estimates were badly off",
-      "message": "22 of 24 bills end on an estimated meter reading. Twice the estimate was more than double the real use and the bill had to be cancelled and reissued (2025-02: estimated 109 m3, actual 47 m3; 2026-02: estimated 97 m3, actual 50 m3). Both were corrected before payment, so no money was lost, but it creates extra paperwork.",
+      "message": "22 of 24 bills end on an estimated meter reading. Twice the month-end estimate was about double the real use, so the bill was cancelled and reissued (2025-02: 109 m3 estimated for the last few days of the month, 47 m3 actual; 2026-02: 97 m3 estimated for the last few days of the month, 50 m3 actual). Both were corrected before payment, so no money was lost, but it creates extra paperwork.",
       "action": "Submit a meter reading on the last day of each month through the Unicorn portal, so bills use real readings.",
       "impact_gbp_per_year": 0,
       "confidence": "certain",
@@ -132,7 +141,8 @@
           "actual_m3": 50,
           "overbilled_then_credited_pence": 21479
         }
-      ]
+      ],
+      "account_number": "7042861"
     },
     {
       "code": "PRICE_RISES",
@@ -182,7 +192,8 @@
             }
           }
         }
-      ]
+      ],
+      "account_number": "7042861"
     }
   ],
   "account_flags": [],
@@ -389,7 +400,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-01-15",
+        "paid_pence": 95365,
+        "seen_on": "Bill 20010472002, page 3",
+        "evidence": "Payment of £953.65 on 15/01/2025 shown on bill 20010472002 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -604,7 +695,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-02-15",
+        "paid_pence": 100669,
+        "seen_on": "Bill 20010472003, page 3",
+        "evidence": "Payment of £1,006.69 on 15/02/2025 shown on bill 20010472003 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -821,7 +992,86 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "cancelled",
+        "recommendation": "do_not_pay",
+        "paid_on": null,
+        "paid_pence": null,
+        "reason": "Cancelled by credit note 30000158001 and replaced by bill 20010472004.",
+        "evidence": null,
+        "question": null
       }
     },
     {
@@ -836,7 +1086,7 @@
         "document_type": "invoice",
         "document_number": "20010472004",
         "issue_date": "2025-03-10",
-        "due_date": null,
+        "due_date": "2025-03-15",
         "account_number": "7042861",
         "customer_name": "CLOUDBERRY HOSPITALITY LIMITED",
         "period": {
@@ -1026,7 +1276,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-03-15",
+        "paid_pence": 89992,
+        "seen_on": "Bill 20010472005, page 3",
+        "evidence": "Payment of £899.92 on 15/03/2025 shown on bill 20010472005 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -1231,7 +1561,74 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Credit note matches the bill it cancels",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "credit",
+        "recommendation": "do_not_pay",
+        "paid_on": null,
+        "paid_pence": null,
+        "reason": "Credit note. It cancels bill 20010472003, so nothing is paid.",
+        "evidence": null,
+        "question": null
       }
     },
     {
@@ -1464,7 +1861,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-04-15",
+        "paid_pence": 105158,
+        "seen_on": "Bill 20010472006, page 3",
+        "evidence": "Payment of £1,051.58 on 15/04/2025 shown on bill 20010472006 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -1679,7 +2156,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-05-15",
+        "paid_pence": 120968,
+        "seen_on": "Bill 20010472007, page 3",
+        "evidence": "Payment of £1,209.68 on 15/05/2025 shown on bill 20010472007 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -1894,7 +2451,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-06-15",
+        "paid_pence": 129676,
+        "seen_on": "Bill 20010472008, page 3",
+        "evidence": "Payment of £1,296.76 on 15/06/2025 shown on bill 20010472008 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -2109,7 +2746,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-07-15",
+        "paid_pence": 136962,
+        "seen_on": "Bill 20010472009, page 3",
+        "evidence": "Payment of £1,369.62 on 15/07/2025 shown on bill 20010472009 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -2324,7 +3041,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-08-15",
+        "paid_pence": 142473,
+        "seen_on": "Bill 20010472010, page 3",
+        "evidence": "Payment of £1,424.73 on 15/08/2025 shown on bill 20010472010 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -2338,7 +3135,7 @@
         "supplier": "Unicorn Water",
         "document_type": "invoice",
         "document_number": "20010472010",
-        "issue_date": null,
+        "issue_date": "2025-09-01",
         "due_date": "2025-09-15",
         "account_number": "7042861",
         "customer_name": "CLOUDBERRY HOSPITALITY LIMITED",
@@ -2539,7 +3336,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-09-15",
+        "paid_pence": 131961,
+        "seen_on": "Bill 20010472011, page 3",
+        "evidence": "Payment of £1,319.61 on 15/09/2025 shown on bill 20010472011 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -2761,10 +3638,92 @@
             "field": "totals.detail_page_gross_pence",
             "expected": 120053,
             "found": 121303,
-            "message": "The total on the detail page is £1,213.03, but page 1 says £1,200.53; page 1 and the charge lines agree. You were billed £1,200.53.",
-            "action": "No money to recover if you paid the page 1 amount. Ask the supplier for a corrected copy."
+            "message": "The total at the bottom of the charges page is £1,213.03, but page 1 says £1,200.53, and the charge lines add up to £1,200.53. You were billed £1,200.53, the right amount.",
+            "action": "No money to recover. Ask the supplier for a corrected copy so your records match.",
+            "money_pence": 0,
+            "charged_correctly": true
+          }
+        ],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "failed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
           }
         ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-10-15",
+        "paid_pence": 120053,
+        "seen_on": "Bill 20010472012, page 3",
+        "evidence": "Payment of £1,200.53 on 15/10/2025 shown on bill 20010472012 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -2979,7 +3938,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-11-15",
+        "paid_pence": 114139,
+        "seen_on": "Bill 20010472013, page 3",
+        "evidence": "Payment of £1,141.39 on 15/11/2025 shown on bill 20010472013 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -3194,7 +4233,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2025-12-15",
+        "paid_pence": 109542,
+        "seen_on": "Bill 20010472014, page 3",
+        "evidence": "Payment of £1,095.42 on 15/12/2025 shown on bill 20010472014 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -3409,7 +4528,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-01-15",
+        "paid_pence": 112767,
+        "seen_on": "Bill 20010472015, page 3",
+        "evidence": "Payment of £1,127.67 on 15/01/2026 shown on bill 20010472015 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -3624,7 +4823,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-02-15",
+        "paid_pence": 118708,
+        "seen_on": "Bill 20010472016, page 3",
+        "evidence": "Payment of £1,187.08 on 15/02/2026 shown on bill 20010472016 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -3841,7 +5120,86 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "cancelled",
+        "recommendation": "do_not_pay",
+        "paid_on": null,
+        "paid_pence": null,
+        "reason": "Cancelled by credit note 30000158002 and replaced by bill 20010472017.",
+        "evidence": null,
+        "question": null
       }
     },
     {
@@ -3856,7 +5214,7 @@
         "document_type": "invoice",
         "document_number": "20010472017",
         "issue_date": "2026-03-10",
-        "due_date": null,
+        "due_date": "2026-03-15",
         "account_number": "7042861",
         "customer_name": "CLOUDBERRY HOSPITALITY LIMITED",
         "period": {
@@ -4046,7 +5404,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-03-15",
+        "paid_pence": 106748,
+        "seen_on": "Bill 20010472018, page 3",
+        "evidence": "Payment of £1,067.48 on 15/03/2026 shown on bill 20010472018 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -4251,7 +5689,74 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Credit note matches the bill it cancels",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "credit",
+        "recommendation": "do_not_pay",
+        "paid_on": null,
+        "paid_pence": null,
+        "reason": "Credit note. It cancels bill 20010472016, so nothing is paid.",
+        "evidence": null,
+        "question": null
       }
     },
     {
@@ -4484,7 +5989,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-04-15",
+        "paid_pence": 123735,
+        "seen_on": "Bill 20010472019, page 3",
+        "evidence": "Payment of £1,237.35 on 15/04/2026 shown on bill 20010472019 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -4699,7 +6284,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-05-15",
+        "paid_pence": 140522,
+        "seen_on": "Bill 20010472020, page 3",
+        "evidence": "Payment of £1,405.22 on 15/05/2026 shown on bill 20010472020 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -4914,7 +6579,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-06-15",
+        "paid_pence": 150166,
+        "seen_on": "Bill 20010472021, page 3",
+        "evidence": "Payment of £1,501.66 on 15/06/2026 shown on bill 20010472021 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -5129,7 +6874,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-07-15",
+        "paid_pence": 158233,
+        "seen_on": "Bill 20010472022, page 3",
+        "evidence": "Payment of £1,582.33 on 15/07/2026 shown on bill 20010472022 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -5352,9 +7177,91 @@
             "expected": 47709,
             "found": 48549,
             "message": "The 'Metered Foul Sewerage Volumetric' line shows £485.49, but 228 m3 x £2.0925 = £477.09. The bill total uses the correct £477.09, so you were charged the right amount.",
-            "action": "No money to recover. Ask the supplier for a corrected copy so your records match."
+            "action": "No money to recover. Ask the supplier for a corrected copy so your records match.",
+            "money_pence": 0,
+            "charged_correctly": true
+          }
+        ],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "failed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
           }
         ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-08-15",
+        "paid_pence": 164333,
+        "seen_on": "Bill 20010472023, page 3",
+        "evidence": "Payment of £1,643.33 on 15/08/2026 shown on bill 20010472023 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -5368,7 +7275,7 @@
         "supplier": "Unicorn Water",
         "document_type": "invoice",
         "document_number": "20010472023",
-        "issue_date": null,
+        "issue_date": "2026-09-01",
         "due_date": "2026-09-15",
         "account_number": "7042861",
         "customer_name": "CLOUDBERRY HOSPITALITY LIMITED",
@@ -5569,7 +7476,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-09-15",
+        "paid_pence": 152695,
+        "seen_on": "Bill 20010472024, page 3",
+        "evidence": "Payment of £1,526.95 on 15/09/2026 shown on bill 20010472024 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -5784,7 +7771,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-10-15",
+        "paid_pence": 139511,
+        "seen_on": "Bill 20010472025, page 3",
+        "evidence": "Payment of £1,395.11 on 15/10/2026 shown on bill 20010472025 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -5999,7 +8066,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "paid",
+        "paid_on": "2026-11-15",
+        "paid_pence": 132962,
+        "seen_on": "Bill 20010472026, page 3",
+        "evidence": "Payment of £1,329.62 on 15/11/2026 shown on bill 20010472026 page 3.",
+        "recommendation": "do_not_pay",
+        "reason": "Already paid.",
+        "question": null
       }
     },
     {
@@ -6214,7 +8361,87 @@
       },
       "validation": {
         "status": "ok",
-        "flags": []
+        "flags": [],
+        "checks": [
+          {
+            "check": "Bill number, dates and account number all found",
+            "result": "passed"
+          },
+          {
+            "check": "Each charge line: quantity x rate = amount",
+            "result": "passed"
+          },
+          {
+            "check": "VAT on each line matches its VAT code",
+            "result": "passed"
+          },
+          {
+            "check": "Charge lines add up to the water and wastewater totals on page 1",
+            "result": "passed"
+          },
+          {
+            "check": "All charge lines together explain the bill total",
+            "result": "passed"
+          },
+          {
+            "check": "Page 1 charges add up to the page 1 total",
+            "result": "passed"
+          },
+          {
+            "check": "Detail page total matches page 1",
+            "result": "passed"
+          },
+          {
+            "check": "Meter readings: closing minus opening = usage",
+            "result": "passed"
+          },
+          {
+            "check": "Water charged = water the meter recorded",
+            "result": "passed"
+          },
+          {
+            "check": "Sewerage charged = water used x return-to-sewer %",
+            "result": "passed"
+          },
+          {
+            "check": "Standing charge days = days in the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Readings cover exactly the billing period",
+            "result": "passed"
+          },
+          {
+            "check": "Amount due = this bill + balance brought forward",
+            "result": "passed"
+          },
+          {
+            "check": "Balance carried over correctly from the last bill",
+            "result": "passed"
+          },
+          {
+            "check": "Not a duplicate of another file",
+            "result": "passed"
+          },
+          {
+            "check": "Opening reading = previous bill's closing reading",
+            "result": "passed"
+          },
+          {
+            "check": "Doesn't overlap another bill's period",
+            "result": "passed"
+          }
+        ]
+      },
+      "payment": {
+        "status": "overdue_no_payment_shown",
+        "paid_on": null,
+        "paid_pence": null,
+        "days_overdue": 6,
+        "evidence": "Payments only appear on the next bill's account page, and we don't have a later bill yet.",
+        "recommendation": "hold",
+        "question": "How does this account pay: Direct Debit or bank transfer? Every payment we can see (23 of 23) landed exactly on its due date, which could be either. Tell us once and we'll stop asking.",
+        "reason": "Can't tell yet whether £1,278.72 has been paid. Paying by transfer now could pay it twice if it's on Direct Debit."
       }
     }
   ]

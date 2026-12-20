@@ -19,6 +19,25 @@ Both views come from the same parse. The spreadsheet is a rendering of the JSON,
 4. **Meter readings are first-class.** Every reading is stored with its date and whether it's actual or estimated. Estimated readings cause most re-bills, so this matters.
 5. **Every flag has a code and a plain-English action.** The `code`, `expected` and `found` fields are for systems. The `message` and `action` fields are what Hannah sees. Both are stored on one record, so the two can't drift apart.
 
+## Payment status
+
+Bills never say "paid". A payment only appears on the account page of a *later* bill. For each batch:
+
+1. Every payment on any account page is collected once.
+2. Each payment is matched to the earliest unpaid bill on the same account whose amount due equals the payment and which was issued on or before the payment date.
+3. Every document then gets a `payment` block:
+    - `status`: paid, settled, cancelled, credit, due, or overdue with no payment shown
+    - `recommendation`: pay, hold, do_not_pay, none (Direct Debit), or query (the bill has a problem that may cost money, so it stays in front of the customer even if it's paid)
+    - `evidence`: where the payment was seen
+    - `question`, if a person has to answer something first
+4. "Settled": a later bill shows nothing owing from earlier bills, even if the payment itself sits on a bill we don't have. A later bill whose own balance doesn't roll forward is not used as proof.
+5. An unpaid bill is only marked **pay** when the account is known to pay by bank transfer (`config/accounts.json`). If the payment method is unknown, it is **held** with a question, because paying by transfer could pay a Direct Debit twice. The question includes the evidence for Direct Debit, for example every payment landing on its due date.
+6. Payments that match no bill, gaps in the supplier's bill numbers, and a next bill that's overdue (judged against `as_of`) are all flagged at account level.
+
+## Audit trail
+
+Every document carries `validation.checks`: each check that applied, in plain English, with `passed` or `failed`. That's 17 checks for a bill and 14 for a credit note. The spreadsheet shows a one-line summary on every row and the full list on the All checks tab. This is what a reviewer uses in the first months, before they trust the output without re-checking.
+
 ## Routing
 
 ```
@@ -31,6 +50,8 @@ file ─ unreadable? (not a PDF / password / scan / damaged) ──> rejected, w
 The AI fallback:
 
 - receives the PDF's text, not the file, with bank details, emails and phone numbers removed
+- for a bill with any scanned page (no text layer), receives the PDF itself so it can read the page images. Those pages can't be redacted, so the result is marked `READ_FROM_SCAN` and records `redacted_before_sending: false`. With AI off, a part-scanned bill is held as `PARTLY_SCANNED` rather than read from half its text
+- also says which utility the bill is for; anything but water is set aside as `UNSUPPORTED_UTILITY`
 - is told to copy numbers exactly as printed and never correct them
 - answers in a fixed JSON Schema
 - has its output put through the same arithmetic checks as the template path
@@ -41,6 +62,8 @@ Each document sends about 3,000 input tokens.
 ## Checks
 
 On each document:
+
+- The bill number, issue date, account number and (for bills) due date were all found. A blank field sends the bill to review.
 
 - Rate × quantity equals each line amount (to within 1p).
 - The VAT on each line matches its VAT code.
@@ -55,11 +78,16 @@ On each document:
 - The readings cover the period exactly.
 - The amount due equals this period's charges plus any balance brought forward.
 - The previous balance plus account transactions equals the balance brought forward.
+- A page with no text (a scan) on an otherwise readable bill is flagged, because nothing on it was read.
+
+Every flag carries `money_pence` (how much more or less the customer was charged than the bill's own lines support) and `charged_correctly` (true, false or unknown). The spreadsheet's "Money at stake" column reads these, never the wording, and shows a bill's money once even when one problem trips several checks.
 
 Across documents:
 
 - Identical files are spotted by their SHA-256 hash.
-- Two different files with the same document number are flagged.
+- The same bill saved as a different file (a re-download, a re-save) is spotted by supplier, account, bill number, dates and amounts, and counted once.
+- Two files with the same bill number but different dates or amounts: neither is counted until the supplier confirms which is real.
+- Several accounts in one batch are flagged, and findings such as the leak are worked out per account.
 - Each credit note is matched to the bill it cancels, and its amount must equal that bill.
 - A cancelled bill with no replacement is flagged.
 - Gaps and overlaps between billing periods are flagged.
@@ -82,6 +110,7 @@ Findings (account level, framed as things to confirm):
 | GET | `/v1/schema` | The JSON Schema |
 
 - Set `?ai=true` to allow the AI fallback.
+- Set `?as_of=YYYY-MM-DD` to judge overdue and late bills against a date other than today. The payment method is read from `config/accounts.json`.
 - Set `VOLTVIEW_API_KEY` to require an `X-API-Key` header.
 - Files are limited to 20 MB.
 - Nothing is stored. Each request is parsed in memory and the result returned.

@@ -1,0 +1,6 @@
+{
+  "_about": "Per-account settings the bills don't tell us. Copy to accounts.json and fill in. payment_method: direct_debit, bank_transfer or unknown. With 'unknown', unpaid bills are held with a question instead of marked 'pay'.",
+  "accounts": {
+    "7042861": {"site": "Lantern Quay", "payment_method": "unknown"}
+  }
+}

@@ -7,6 +7,7 @@
 """
 import json
 import os
+from datetime import date
 import tempfile
 from pathlib import Path
 from typing import Annotated
@@ -20,6 +21,7 @@ from voltview_bills.pipeline import parse_batch, parse_file, sort_key
 
 MAX_BYTES = 20 * 1024 * 1024
 ROOT = Path(__file__).resolve().parent
+ACCOUNTS = ROOT / "config" / "accounts.json"
 app = FastAPI(title="VoltView bill parser", version=__version__,
               description="Turns utility bill PDFs into checked, structured data.")
 
@@ -57,19 +59,21 @@ async def parse_one(file: UploadFile = File(...), ai: bool = Query(False, descri
 
 
 @app.post("/v1/batches", dependencies=[Depends(require_key)])
-async def parse_many(files: list[UploadFile] = File(...), ai: bool = Query(False)):
-    batch = parse_batch(await _read(files), use_ai=ai)
+async def parse_many(files: list[UploadFile] = File(...), ai: bool = Query(False),
+                     as_of: date | None = Query(None, description="Judge overdue/late against this date")):
+    batch = parse_batch(await _read(files), use_ai=ai, as_of=as_of, accounts_config=str(ACCOUNTS))
     batch["documents"].sort(key=sort_key)
     return batch
 
 
 @app.post("/v1/batches/xlsx", dependencies=[Depends(require_key)])
 async def parse_many_xlsx(files: list[UploadFile] = File(...), ai: bool = Query(False),
-                          layout: str = Query("default", description="Column layout name in config/")):
+                          layout: str = Query("default", description="Column layout name in config/"),
+                          as_of: date | None = Query(None)):
     cfg = ROOT / "config" / f"columns_{layout}.json"
     if not cfg.exists():
         raise HTTPException(status_code=404, detail=f"No layout called {layout}.")
-    batch = parse_batch(await _read(files), use_ai=ai)
+    batch = parse_batch(await _read(files), use_ai=ai, as_of=as_of, accounts_config=str(ACCOUNTS))
     batch["documents"].sort(key=sort_key)
     tmp = Path(tempfile.mkdtemp()) / "water bills.xlsx"
     write_workbook(batch, tmp, str(cfg))

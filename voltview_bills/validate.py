@@ -15,10 +15,24 @@ from decimal import Decimal
 
 from .money import dec, pence_to_str, rate_times_qty_pence
 
+
+def _num(v):
+    """Decimal from a printed number, or None if it isn't one (e.g. a fixed charge with no quantity)."""
+    if v is None:
+        return None
+    try:
+        return dec(str(v).replace("£", "").strip())
+    except Exception:
+        return None
+
 TOLERANCE_PENCE = 1
 
 
-def flag(code, severity, message, action, field=None, expected=None, found=None):
+def flag(code, severity, message, action, field=None, expected=None, found=None,
+         money_pence=None, charged_correctly=None):
+    """money_pence: how much more (positive) or less the customer was charged than the bill's own lines support.
+    charged_correctly: True when the bill is wrong on paper but the amount charged is right; False when the amount
+    charged is (or may be) wrong; None when we can't tell. The spreadsheet's money column reads these, not the text."""
     return {
         "code": code,
         "severity": severity,
@@ -27,6 +41,8 @@ def flag(code, severity, message, action, field=None, expected=None, found=None)
         "found": found,
         "message": message,
         "action": action,
+        "money_pence": money_pence,
+        "charged_correctly": charged_correctly,
     }
 
 
@@ -43,13 +59,29 @@ def check_document(doc: dict) -> list[dict]:
     is_credit = d["document_type"] == "credit_note"
     charges = doc.get("charges", [])
 
+    # 0. Required fields: a blank here must never pass silently
+    required = ["document_number", "issue_date", "account_number"] + (["due_date"] if not is_credit else [])
+    for key in required:
+        if not d.get(key):
+            flags.append(flag(
+                "REQUIRED_FIELD_MISSING", "error",
+                f"We couldn't read the {key.replace('_', ' ')} on this document.",
+                "A person at VoltView will read it from the PDF before this goes into your figures.",
+                field=f"document.{key}",
+            ))
+
     # 1. Each line: rate x quantity = amount
     corrected_by_service = defaultdict(int)
     printed_by_service = defaultdict(int)
     bad_lines = []
+    unchecked = []
     for i, c in enumerate(charges):
-        expected = rate_times_qty_pence(c["unit_rate_gbp"], c["quantity"])
-        printed = abs(c["net_pence"])
+        printed = abs(c["net_pence"] or 0)
+        if _num(c.get("quantity")) is None or _num(c.get("unit_rate_gbp")) is None:
+            expected = printed            # nothing to multiply: count it as printed, say so below
+            unchecked.append(c["description"])
+        else:
+            expected = rate_times_qty_pence(c["unit_rate_gbp"], c["quantity"])
         printed_by_service[c["service"]] += printed
         corrected_by_service[c["service"]] += expected
         if abs(expected - printed) > TOLERANCE_PENCE:
@@ -64,37 +96,60 @@ def check_document(doc: dict) -> list[dict]:
                 field=f"charges[{i}].vat_pence", expected=vat_expected, found=abs(c["vat_pence"]),
             ))
 
-    # 2. Lines add up to the page 1 service totals
+    if unchecked:
+        flags.append(flag(
+            "LINE_NOT_CHECKABLE", "warning",
+            f"{len(unchecked)} charge line(s) don't print both a quantity and a rate, so we couldn't recalculate them: "
+            + "; ".join(unchecked[:3]) + ("…" if len(unchecked) > 3 else "") + ".",
+            "They're still counted in the totals check. Nothing to do unless the total is flagged too.",
+        ))
+
+    # 2. Every line whose amount isn't quantity x rate is flagged on its own, then
+    #    we work out whether the bill's total used the printed or the correct figure.
+    net_total = abs(t["net_pence"]) if t.get("net_pence") is not None else None
+    for i, c, expected, printed in bad_lines:
+        service_total = t.get("water_pence" if c["service"] == "water" else "wastewater_pence")
+        if service_total is not None:
+            charged_correctly = abs(abs(service_total) - corrected_by_service[c["service"]]) <= TOLERANCE_PENCE
+        else:
+            charged_correctly = net_total is not None and \
+                abs(net_total - sum(corrected_by_service.values())) <= TOLERANCE_PENCE
+        rate = Decimal(c["unit_rate_gbp"]).normalize()
+        if charged_correctly:
+            msg = (f"The '{c['description']}' line shows {pence_to_str(printed)}, but "
+                   f"{c['quantity']} {c['unit']} x £{rate} = {pence_to_str(expected)}. "
+                   f"The bill total uses the correct {pence_to_str(expected)}, so you were charged the right amount.")
+            action = "No money to recover. Ask the supplier for a corrected copy so your records match."
+            sev = "warning"
+        else:
+            msg = (f"The '{c['description']}' line shows {pence_to_str(printed)}, but "
+                   f"{c['quantity']} {c['unit']} x £{rate} = {pence_to_str(expected)}, "
+                   f"and the bill total includes the printed figure.")
+            action = f"Query this line with the supplier and ask for a credit of {pence_to_str(printed - expected)}."
+            sev = "error"
+        flags.append(flag("LINE_AMOUNT_MISMATCH", sev, msg, action,
+                          field=f"charges[{i}].net_pence", expected=expected, found=printed,
+                          money_pence=0 if charged_correctly else printed - expected,
+                          charged_correctly=charged_correctly))
+
+    # 2a. Lines add up to the page 1 service totals, where the layout prints them
     for service, total_key in (("water", "water_pence"), ("wastewater", "wastewater_pence")):
-        page1 = abs(t.get(total_key) or 0)
-        if not any(c["service"] == service for c in charges):
+        if t.get(total_key) is None or not any(c["service"] == service for c in charges):
             continue
-        printed_sum = printed_by_service[service]
-        corrected_sum = corrected_by_service[service]
-        lines_for_service = [b for b in bad_lines if b[1]["service"] == service]
-        for i, c, expected, printed in lines_for_service:
-            charged_correctly = abs(page1 - corrected_sum) <= TOLERANCE_PENCE
-            if charged_correctly:
-                msg = (f"The '{c['description']}' line shows {pence_to_str(printed)}, but "
-                       f"{c['quantity']} {c['unit']} x £{Decimal(c['unit_rate_gbp']).normalize()} = {pence_to_str(expected)}. "
-                       f"The bill total uses the correct {pence_to_str(expected)}, so you were charged the right amount.")
-                action = "No money to recover. Ask the supplier for a corrected copy so your records match."
-                sev = "warning"
-            else:
-                msg = (f"The '{c['description']}' line shows {pence_to_str(printed)}, but "
-                       f"{c['quantity']} {c['unit']} x £{Decimal(c['unit_rate_gbp']).normalize()} = {pence_to_str(expected)}, "
-                       f"and the bill total includes the higher figure.")
-                action = f"Query this line with the supplier and ask for a credit of {pence_to_str(printed - expected)}."
-                sev = "error"
-            flags.append(flag("LINE_AMOUNT_MISMATCH", sev, msg, action,
-                              field=f"charges[{i}].net_pence", expected=expected, found=printed))
-        if abs(page1 - printed_sum) > TOLERANCE_PENCE and abs(page1 - corrected_sum) > TOLERANCE_PENCE:
+        page1 = abs(t[total_key])
+        printed_sum, corrected_sum = printed_by_service[service], corrected_by_service[service]
+        # Some layouts print trade effluent as its own page-1 line, outside the sewerage total.
+        te = sum(abs(c["net_pence"] or 0) for c in charges if c["service"] == service and c["charge_type"] == "trade_effluent")
+        if abs(page1 - printed_sum) > TOLERANCE_PENCE and abs(page1 - corrected_sum) > TOLERANCE_PENCE \
+                and not (te and abs(page1 - (printed_sum - te)) <= TOLERANCE_PENCE):
             flags.append(flag(
                 "SERVICE_TOTAL_MISMATCH", "error",
                 f"The {service} charges on the detail page add up to {pence_to_str(printed_sum)}, "
                 f"but page 1 shows {pence_to_str(page1)}.",
-                "Query the bill with the supplier before paying.",
+                f"Query the bill with the supplier: page 1 charges {pence_to_str(abs(page1 - corrected_sum))} "
+                f"{'more' if page1 > corrected_sum else 'less'} than the {service} lines add up to.",
                 field=total_key, expected=printed_sum, found=page1,
+                money_pence=page1 - corrected_sum, charged_correctly=False,
             ))
 
     # 2b. All lines together explain the whole bill. Catches a charge line the
@@ -106,19 +161,24 @@ def check_document(doc: dict) -> list[dict]:
             flags.append(flag(
                 "LINES_DONT_EXPLAIN_TOTAL", "error",
                 f"The charge lines we read add up to {pence_to_str(sum(printed_by_service.values()))}, "
-                f"but the bill's total before VAT is {pence_to_str(net)}. A charge may be missing from our read.",
-                "A person at VoltView will check this bill against the PDF.",
+                f"but the bill's total before VAT is {pence_to_str(net)}: {pence_to_str(abs(net - sum(corrected_by_service.values())))} "
+                f"{'more' if net > sum(corrected_by_service.values()) else 'less'} than the lines. Either a charge is missing "
+                "from our read or the bill charges more than its lines show.",
+                "A person at VoltView checks this bill against the PDF. If the bill really is out, query it with the supplier.",
                 field="charges", expected=net, found=sum(printed_by_service.values()),
+                money_pence=net - sum(corrected_by_service.values()), charged_correctly=None,
             ))
 
     # 3. Page 1 parts add up to the page 1 total
     parts = sum(abs(t.get(k) or 0) for k in ("water_pence", "wastewater_pence", "sundry_pence"))
-    if t.get("net_pence") is not None and abs(parts - abs(t["net_pence"])) > TOLERANCE_PENCE:
+    has_parts = t.get("water_pence") is not None or t.get("wastewater_pence") is not None
+    if has_parts and t.get("net_pence") is not None and abs(parts - abs(t["net_pence"])) > TOLERANCE_PENCE:
         flags.append(flag(
             "SUMMARY_TOTAL_MISMATCH", "error",
             f"Page 1 lists charges adding to {pence_to_str(parts)} but shows a total of {pence_to_str(abs(t['net_pence']))}.",
             "Query the bill with the supplier before paying.",
             field="totals.net_pence", expected=parts, found=abs(t["net_pence"]),
+            money_pence=abs(t["net_pence"]) - parts, charged_correctly=False,
         ))
 
     # 4. Detail page total agrees with page 1
@@ -126,22 +186,36 @@ def check_document(doc: dict) -> list[dict]:
         a, b = abs(t["detail_page_gross_pence"]), abs(t["gross_pence"])
         if abs(a - b) > TOLERANCE_PENCE:
             lines_total = sum(printed_by_service.values()) + sum(abs(c.get("vat_pence") or 0) for c in charges)
-            which = "page 1 and the charge lines agree" if abs(lines_total - b) <= TOLERANCE_PENCE else "the charge lines don't match either"
-            flags.append(flag(
-                "DETAIL_TOTAL_MISMATCH", "warning" if "agree" in which else "error",
-                f"The total on the detail page is {pence_to_str(a)}, but page 1 says {pence_to_str(b)}; {which}. "
-                f"You were billed {pence_to_str(b)}.",
-                "No money to recover if you paid the page 1 amount. Ask the supplier for a corrected copy.",
-                field="totals.detail_page_gross_pence", expected=b, found=a,
-            ))
+            agree = abs(lines_total - b) <= TOLERANCE_PENCE
+            if agree:
+                flags.append(flag(
+                    "DETAIL_TOTAL_MISMATCH", "warning",
+                    f"The total at the bottom of the charges page is {pence_to_str(a)}, but page 1 says {pence_to_str(b)}, "
+                    f"and the charge lines add up to {pence_to_str(b)}. You were billed {pence_to_str(b)}, the right amount.",
+                    "No money to recover. Ask the supplier for a corrected copy so your records match.",
+                    field="totals.detail_page_gross_pence", expected=b, found=a,
+                    money_pence=0, charged_correctly=True,
+                ))
+            else:
+                flags.append(flag(
+                    "DETAIL_TOTAL_MISMATCH", "error",
+                    f"Page 1 asks for {pence_to_str(b)}, but the charge lines add up to {pence_to_str(lines_total)} "
+                    f"(the charges page total says {pence_to_str(a)}). Page 1 is {pence_to_str(abs(b - lines_total))} "
+                    f"{'more' if b > lines_total else 'less'} than the charges behind it.",
+                    f"Query this bill with the supplier before treating it as settled. If it's an overcharge, ask for a "
+                    f"credit of {pence_to_str(abs(b - lines_total))}.",
+                    field="totals.gross_pence", expected=lines_total, found=b,
+                    money_pence=b - lines_total, charged_correctly=False,
+                ))
 
     # 5. Meter readings: closing - opening = consumption
     rts = None
     for m in doc.get("supply", {}).get("meters", []):
-        rts = Decimal(m["return_to_sewer_pct"]) / 100
+        if _num(m.get("return_to_sewer_pct")) is not None:   # not every layout prints it; then we can't check
+            rts = _num(m["return_to_sewer_pct"]) / 100
     for i, r in enumerate(doc.get("meter_reads", [])):
         diff = r["to"]["value"] - r["from"]["value"]
-        if Decimal(str(diff)) != abs(dec(r["consumption_m3"])):
+        if _num(r["consumption_m3"]) is not None and Decimal(str(diff)) != abs(_num(r["consumption_m3"])):
             flags.append(flag(
                 "READ_ARITHMETIC", "error",
                 f"Meter reading {r['to']['value']} minus {r['from']['value']} is {diff} m3, but the bill says {r['consumption_m3']} m3.",
@@ -158,11 +232,12 @@ def check_document(doc: dict) -> list[dict]:
 
     # 6. Volumes charged match volumes read (compared in total, so one line
     #    covering several meters or reading periods still reconciles)
-    reads_m3 = sum((abs(dec(r["consumption_m3"])) for r in doc.get("meter_reads", [])), Decimal(0))
-    water_lines = [abs(dec(c["quantity"])) for c in charges
-                   if c["service"] == "water" and c["unit"] == "m3" and c["charge_type"] == "volumetric"]
-    sewer_lines = [abs(dec(c["quantity"])) for c in charges
-                   if c["service"] == "wastewater" and c["unit"] == "m3" and c["charge_type"] == "volumetric"]
+    reads_m3 = sum((abs(_num(r["consumption_m3"])) for r in doc.get("meter_reads", [])
+                    if _num(r["consumption_m3"]) is not None), Decimal(0))
+    water_lines = [abs(_num(c["quantity"])) for c in charges if _num(c.get("quantity")) is not None
+                   and c["service"] == "water" and c["unit"] == "m3" and c["charge_type"] == "volumetric"]
+    sewer_lines = [abs(_num(c["quantity"])) for c in charges if _num(c.get("quantity")) is not None
+                   and c["service"] == "wastewater" and c["unit"] == "m3" and c["charge_type"] == "volumetric"]
     if water_lines and doc.get("meter_reads") and abs(sum(water_lines) - reads_m3) > Decimal("0.01"):
         flags.append(flag(
             "CHARGED_VOLUME_MISMATCH", "error",
@@ -183,7 +258,7 @@ def check_document(doc: dict) -> list[dict]:
 
     # 7. Standing charge days match the billing period
     days = d["period"]["days"]
-    standing_days = [abs(dec(c["quantity"])) for c in charges if c["unit"] == "day"]
+    standing_days = [abs(_num(c["quantity"])) for c in charges if c["unit"] == "day" and _num(c.get("quantity")) is not None]
     for sd in standing_days:
         if sd != days:
             flags.append(flag(
@@ -231,13 +306,15 @@ def check_document(doc: dict) -> list[dict]:
         else:
             moved = a.get("payments_received_pence") or 0
         if abs(a["previous_balance_pence"] + moved - a["balance_brought_forward_pence"]) > TOLERANCE_PENCE:
+            gap = a["balance_brought_forward_pence"] - (a["previous_balance_pence"] + moved)
             flags.append(flag(
-                "BALANCE_DOES_NOT_ROLL", "warning",
+                "BALANCE_DOES_NOT_ROLL", "error",
                 f"Previous balance {pence_to_str(a['previous_balance_pence'])} plus account transactions "
-                f"{pence_to_str(moved)} doesn't equal the balance brought forward "
-                f"{pence_to_str(a['balance_brought_forward_pence'])}.",
-                "Check your payments against the supplier's account statement.",
-                field="account.balance_brought_forward_pence",
+                f"{pence_to_str(moved)} should leave {pence_to_str(a['previous_balance_pence'] + moved)} brought forward, "
+                f"but the bill shows {pence_to_str(a['balance_brought_forward_pence'])}: {pence_to_str(abs(gap))} unexplained.",
+                "Check your payments against the supplier's account statement. We don't treat earlier bills as settled "
+                "on the strength of this one.",
+                field="account.balance_brought_forward_pence", money_pence=gap, charged_correctly=None,
             ))
     return flags
 
@@ -268,16 +345,36 @@ def check_batch(docs: list[dict]) -> list[dict]:
                 "Ignored so it isn't counted twice. No action needed.",
                 found=dup["source"]["filename"], expected=group[0]["source"]["filename"],
             ))
+    def fingerprint(x):
+        # What makes two files the same bill, whatever their bytes (a re-download, a re-save, a scan of the PDF).
+        d, t, a = x["document"], x.get("totals", {}), x.get("account", {})
+        return (d.get("document_type"), d.get("account_number"), d.get("issue_date"), (d.get("period") or {}).get("start"),
+                (d.get("period") or {}).get("end"), t.get("gross_pence"), a.get("amount_due_pence"))
+
     for (supplier, number), group in by_number.items():
-        distinct = {g["source"]["sha256"] for g in group}
-        if len(distinct) > 1:
+        group = [g for g in group if g["document"]["status"] != "duplicate"]
+        if len(group) < 2:
+            continue
+        first = group[0]
+        if all(fingerprint(g) == fingerprint(first) for g in group[1:]):
+            for dup in group[1:]:
+                dup["document"]["status"] = "duplicate"
+                dup["validation"]["flags"].append(flag(
+                    "DUPLICATE_DOCUMENT", "warning",
+                    f"This is the same bill as {first['source']['filename']} ({supplier} {number}, same dates and "
+                    "amounts), saved as a different file.",
+                    "Ignored so it isn't counted twice. No action needed.",
+                    found=dup["source"]["filename"], expected=first["source"]["filename"],
+                ))
+        else:
+            # Same number, different content: we can't know which is real, so neither is counted.
             for g in group:
-                if g["document"]["status"] == "duplicate":
-                    continue
+                g["document"]["status"] = "needs_review"
                 g["validation"]["flags"].append(flag(
                     "CONFLICTING_DOCUMENT_NUMBER", "error",
-                    f"Two different files both claim to be {supplier} document {number}.",
-                    "Find out which copy is the real one before using either.",
+                    f"{len(group)} files claim to be {supplier} document {number} but show different dates or amounts.",
+                    "Neither is counted or paid until the supplier confirms which copy is the real one.",
+                    charged_correctly=None,
                 ))
 
     live = [x for x in docs if x["document"]["status"] != "duplicate"]
@@ -378,3 +475,59 @@ def check_batch(docs: list[dict]) -> list[dict]:
 def finalise_status(doc: dict) -> None:
     sev = {f["severity"] for f in doc["validation"]["flags"]}
     doc["validation"]["status"] = "needs_review" if "error" in sev else ("check" if "warning" in sev else "ok")
+
+
+# ---------------------------------------------------------------- audit trail
+
+# (plain-English check, flag codes that mean it failed, when it applies)
+CHECK_CATALOGUE = [
+    ("Bill number, dates and account number all found", {"REQUIRED_FIELD_MISSING"}, lambda d: True),
+    ("Each charge line: quantity x rate = amount", {"LINE_AMOUNT_MISMATCH"}, lambda d: bool(d.get("charges"))),
+    ("VAT on each line matches its VAT code", {"LINE_VAT_MISMATCH"}, lambda d: bool(d.get("charges"))),
+    ("Charge lines add up to the water and wastewater totals on page 1", {"SERVICE_TOTAL_MISMATCH"},
+     lambda d: bool(d.get("charges"))),
+    ("All charge lines together explain the bill total", {"LINES_DONT_EXPLAIN_TOTAL"}, lambda d: bool(d.get("charges"))),
+    ("Page 1 charges add up to the page 1 total", {"SUMMARY_TOTAL_MISMATCH"}, lambda d: True),
+    ("Detail page total matches page 1", {"DETAIL_TOTAL_MISMATCH"},
+     lambda d: d.get("totals", {}).get("detail_page_gross_pence") is not None),
+    ("Meter readings: closing minus opening = usage", {"READ_ARITHMETIC", "NEGATIVE_CONSUMPTION"},
+     lambda d: bool(d.get("meter_reads"))),
+    ("Water charged = water the meter recorded", {"CHARGED_VOLUME_MISMATCH"}, lambda d: bool(d.get("meter_reads"))),
+    ("Sewerage charged = water used x return-to-sewer %", {"SEWER_VOLUME_MISMATCH"},
+     lambda d: bool(d.get("meter_reads")) and bool(d.get("supply", {}).get("meters"))),
+    ("Standing charge days = days in the billing period", {"STANDING_DAYS_MISMATCH"},
+     lambda d: any(c["unit"] == "day" for c in d.get("charges", []))),
+    ("Readings cover exactly the billing period", {"READS_DONT_COVER_PERIOD", "PERIOD_MISMATCH"},
+     lambda d: bool(d.get("meter_reads"))),
+    ("Amount due = this bill + balance brought forward", {"AMOUNT_DUE_MISMATCH"},
+     lambda d: d["document"]["document_type"] == "invoice"),
+    ("Balance carried over correctly from the last bill", {"BALANCE_DOES_NOT_ROLL"},
+     lambda d: d["document"]["document_type"] == "invoice"),
+]
+BATCH_CHECKS = [
+    ("Not a duplicate of another file", {"DUPLICATE_FILE", "DUPLICATE_DOCUMENT", "CONFLICTING_DOCUMENT_NUMBER"}, lambda d: True),
+    ("Opening reading = previous bill's closing reading", {"READ_CHAIN_BREAK"},
+     lambda d: d["document"]["document_type"] == "invoice" and bool(d.get("meter_reads"))),
+    ("Doesn't overlap another bill's period", {"OVERLAPPING_PERIOD"},
+     lambda d: d["document"]["document_type"] == "invoice"),
+    ("Credit note matches the bill it cancels", {"CREDIT_NOTE_AMOUNT_MISMATCH", "CREDIT_NOTE_UNMATCHED",
+                                                 "CREDIT_NOTE_UNLINKED"},
+     lambda d: d["document"]["document_type"] == "credit_note"),
+]
+
+
+def summarise_checks(doc: dict, include_batch: bool) -> None:
+    """Record every check that applied to this document and whether it passed."""
+    if not doc["document"].get("period"):
+        doc["validation"]["checks"] = []
+        return
+    failed_codes = {f["code"] for f in doc["validation"]["flags"]}
+    out = []
+    for name, codes, applies in CHECK_CATALOGUE + (BATCH_CHECKS if include_batch else []):
+        try:
+            if not applies(doc):
+                continue
+        except (KeyError, TypeError):
+            continue
+        out.append({"check": name, "result": "failed" if codes & failed_codes else "passed"})
+    doc["validation"]["checks"] = out

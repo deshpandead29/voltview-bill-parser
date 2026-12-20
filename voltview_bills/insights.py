@@ -70,23 +70,31 @@ def usage_step_change(docs):
         return None, series
     latest = counted[-1]
     rate = _blended_rate(latest)
+    water_rate = next((dec(c["unit_rate_gbp"]) for c in latest["charges"] if c["service"] == "water" and c["unit"] == "m3"), Decimal(0))
     m3_year = Decimal(avg) * 365 / 1000
     cost_year = (m3_year * rate).quantize(Decimal("1"))
+    cost_water_only = (m3_year * water_rate).quantize(Decimal("1"))
+    meter = (latest.get("meter_reads") or [{}])[-1].get("meter_serial")
     first = series[0]["from"]
     return {
         "code": "LIKELY_CONTINUOUS_USE",
-        "title": "Water use is up by a constant amount every day, which looks like a leak",
+        "title": "Water use is up by a steady amount every day, which could be a leak or something left running",
         "message": (
             f"In every one of the last {len(series)} comparable reading periods, the site used about "
             f"{avg:.0f} litres a day more than the same period a year earlier ({min(diffs)} to {max(diffs)} litres). "
             "The increase is the same in summer and winter, which is what a leak or something left running looks like. "
-            "Busier trading would push summer up more than winter."
+            "Busier trading would push summer up more than winter. "
+            f"At today's prices that's about £{cost_year:,} a year. If it turns out to be an underground pipe, the water "
+            f"never reaches the sewer, so the sewerage part can usually be claimed back, leaving about £{cost_water_only:,}."
         ),
         "action": (
-            "Read the meter when the site closes and again before it opens, with nothing running. "
-            "If the reading moves, call a plumber, then ask Unicorn for a leak allowance once it's fixed."
+            "Pick the quietest two hours (for a hotel, usually the middle of the night), make sure nothing is using water, "
+            f"and read the meter{' (serial ' + meter + ')' if meter else ''} at the start and the end. If the reading moves, "
+            "call a plumber. If the leak is on an underground pipe, ask Unicorn for a leak allowance once it's fixed; leaks "
+            "on fittings inside the building usually aren't covered."
         ),
         "impact_gbp_per_year": int(cost_year),
+        "impact_low_gbp_per_year": int(cost_water_only),
         "extra_m3_per_year": float(m3_year.quantize(Decimal("1"))),
         "confidence": "likely, not confirmed",
         "seen_since": first,
@@ -114,13 +122,13 @@ def estimate_accuracy(docs):
     est_closings = sum(1 for d in counted if d["meter_reads"] and d["meter_reads"][-1]["to"]["type"] == "estimated")
     if not out and est_closings < len(counted) / 2:
         return None
-    detail = "; ".join(f"{o['period']}: estimated {o['estimated_m3']} m3, actual {o['actual_m3']} m3" for o in out)
+    detail = "; ".join(f"{o['period']}: {o['estimated_m3']} m3 estimated for the last few days of the month, {o['actual_m3']} m3 actual" for o in out)
     return {
         "code": "ESTIMATED_READINGS",
         "title": "Most bills end on an estimated reading, and some estimates were badly off",
         "message": (
             f"{est_closings} of {len(counted)} bills end on an estimated meter reading. "
-            + (f"Twice the estimate was more than double the real use and the bill had to be cancelled and reissued ({detail}). "
+            + (f"Twice the month-end estimate was about double the real use, so the bill was cancelled and reissued ({detail}). "
                "Both were corrected before payment, so no money was lost, but it creates extra paperwork." if out else "")
         ),
         "action": "Submit a meter reading on the last day of each month through the Unicorn portal, so bills use real readings.",
@@ -170,9 +178,18 @@ def price_changes(docs):
 
 
 def build_insights(docs):
+    """Insights are worked out per account (per site): mixing two sites' meters would invent a leak or hide one."""
+    groups = {}
+    for d in docs:
+        groups.setdefault(d["document"].get("account_number"), []).append(d)
     found = []
-    leak, _ = usage_step_change(docs)
-    for item in (leak, estimate_accuracy(docs), price_changes(docs)):
-        if item:
-            found.append(item)
+    for acct, group in groups.items():
+        leak, _ = usage_step_change(group)
+        for item in (leak, estimate_accuracy(group), price_changes(group)):
+            if item:
+                if len(groups) > 1:
+                    site = (group[0].get("supply", {}).get("site_address") or "").split(",")[0].title()
+                    item["title"] += f" (account {acct}, {site})"
+                item["account_number"] = acct
+                found.append(item)
     return found

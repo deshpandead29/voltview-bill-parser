@@ -1,0 +1,132 @@
+{
+  "_about": "Columns for the Bills tab. 'field' pulls a value from the parsed bill; 'value' writes the same text on every row (site names, cost centres). Reorder, rename or remove columns freely. Money and m3 columns get a total row automatically.",
+  "sheet_name": "Bill details",
+  "columns": [
+    {
+      "header": "Usage month",
+      "field": "bill_month"
+    },
+    {
+      "header": "Status",
+      "field": "status_plain"
+    },
+    {
+      "header": "Include in totals",
+      "field": "include_in_totals"
+    },
+    {
+      "header": "Document",
+      "field": "document_type_plain"
+    },
+    {
+      "header": "Document number",
+      "field": "document_number"
+    },
+    {
+      "header": "Issue date",
+      "field": "issue_date"
+    },
+    {
+      "header": "Due date",
+      "field": "due_date"
+    },
+    {
+      "header": "Period from",
+      "field": "period_start"
+    },
+    {
+      "header": "Period to",
+      "field": "period_end"
+    },
+    {
+      "header": "Days",
+      "field": "days"
+    },
+    {
+      "header": "Water used (m3)",
+      "field": "water_m3"
+    },
+    {
+      "header": "Water (\u00a3)",
+      "field": "water_gbp"
+    },
+    {
+      "header": "Wastewater (\u00a3)",
+      "field": "wastewater_gbp"
+    },
+    {
+      "header": "Other charges (\u00a3)",
+      "field": "sundry_gbp"
+    },
+    {
+      "header": "VAT (\u00a3)",
+      "field": "vat_gbp"
+    },
+    {
+      "header": "Total (\u00a3)",
+      "field": "total_gbp"
+    },
+    {
+      "header": "Amount due (\u00a3)",
+      "field": "amount_due_gbp"
+    },
+    {
+      "header": "Brought forward (\u00a3)",
+      "field": "balance_bf_gbp"
+    },
+    {
+      "header": "Payment status",
+      "field": "payment_status_plain"
+    },
+    {
+      "header": "Paid on",
+      "field": "paid_on"
+    },
+    {
+      "header": "Paid (\u00a3)",
+      "field": "paid_gbp"
+    },
+    {
+      "header": "Payment seen on",
+      "field": "paid_seen_on",
+      "width": 22
+    },
+    {
+      "header": "Suggested action",
+      "field": "suggested_action"
+    },
+    {
+      "header": "Month-end reading",
+      "field": "closing_read_type"
+    },
+    {
+      "header": "How we checked",
+      "field": "checks_summary"
+    },
+    {
+      "header": "Supplier",
+      "field": "supplier"
+    },
+    {
+      "header": "Account",
+      "field": "account_number"
+    },
+    {
+      "header": "Site address",
+      "field": "site_address"
+    },
+    {
+      "header": "Meter",
+      "field": "meter_serial"
+    },
+    {
+      "header": "Source file",
+      "field": "source_file"
+    },
+    {
+      "header": "Open the bill",
+      "field": "open_bill",
+      "width": 13
+    }
+  ]
+}

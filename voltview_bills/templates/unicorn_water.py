@@ -43,10 +43,11 @@ def parse(doc: PdfDoc) -> dict:
 
     is_credit = bool(re.search(r"^Credit note\s+\d", p1, re.M))
     number = _find(r"(?:Bill number|Credit note)\s+(\d{6,})", p1)
-    issue = _find(r"Bill Date / Tax Point\s+(\d{1,2} \w+ \d{4})", p1)
+    issue = _find(r"Bill Date / Tax Point\s*(\d{1,2} \w+ \d{4})", p1)  # no space in some months' layout
     account = _find(r"Account Number\s+(\d+)", p1)
     period = re.search(r"For the period (\d{1,2} \w+ \d{4}) - (\d{1,2} \w+ \d{4})", p1)
-    due = _find(r"is due by\s+(\d{1,2} \w+ \d{4})", p1.replace("\n", " "))
+    # The date can sit on the line after "is due by" (revised bills put a heading in between)
+    due = _find(r"is due by\s+(?:[^\n]*?\n)?\s*(\d{1,2} [A-Z][a-z]+ \d{4})", p1)
     customer = _find(r"\n([A-Z][A-Z &'.-]+(?:LIMITED|LTD|PLC|LLP))\n", p1)
 
     summary = {

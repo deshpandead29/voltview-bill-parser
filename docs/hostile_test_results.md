@@ -6,7 +6,7 @@ Total billed with samples only: £30,252.10. With the awkward files added: £30,
 
 | File | What it is | Result | Flag | What the customer is told |
 |---|---|---|---|---|
-| 2026-01 bill scanned.pdf | Scanned copy, no text layer | rejected / needs_review | NO_TEXT_LAYER | This looks like a scan or photo, so there's no text to read. Send the original PDF from the supplier if you have it. Scans aren't supported yet. |
+| 2026-01 bill scanned.pdf | Scanned copy, no text layer | rejected / needs_review | NO_TEXT_LAYER | This looks like a scan or photo, so there's no text to read. Send the original PDF from the supplier if you have it. With the AI reader on, scans are read from the page images. |
 | 2026-08 bill missing page 4.pdf | Bill with its detail page missing | needs_review / needs_review | MISSING_SECTION | We recognised this supplier's bill but couldn't find: page 4: meter readings and charges (page missing). Check the file has all its pages, or resend the full bill. |
 | 2026-09 bill password protected.pdf | Password-protected PDF | rejected / needs_review | PASSWORD_PROTECTED | This PDF is password protected. Send an unlocked copy, or tell us the password separately. |
 | Electricity bill November.pdf | Electricity bill | needs_review / needs_review | UNSUPPORTED_UTILITY | This looks like an energy bill, not a water bill. Energy bills aren't covered by this parser yet. We'll add them if you'd like them included. |

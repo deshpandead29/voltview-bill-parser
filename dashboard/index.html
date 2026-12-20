@@ -1,0 +1,518 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+  .vv { --vv-abyss: #000710; --vv-volt: #6fd9a0; --vv-volt-deep: #13773f; --vv-sky: #5bb2ec; --vv-amber: #ffd54a; --vv-red: #c0392b;
+        font-family: Haffer, "Helvetica Neue", Arial, sans-serif; color: var(--color-fg); max-width: 980px; }
+  .vv * { box-sizing: border-box; }
+  .vv-band { background: var(--vv-abyss); color: #f3f3f7; border-radius: 16px; padding: 20px 24px 24px; position: relative; overflow: hidden; }
+  .vv-band::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px 200px at 100% 0%, rgba(91,178,236,.22), transparent 70%); }
+  .vv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .vv-mark { font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 9px; }
+  .vv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--vv-volt); display: inline-block; }
+  .vv-pill { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--vv-sky); background: rgba(91,178,236,.14); border-radius: 999px; padding: 5px 11px; }
+  .vv-sub { color: #b9bbc6; font-size: 13px; margin: 16px 0 0; position: relative; z-index: 1; }
+  .vv-status { font-size: clamp(26px, 4.5vw, 38px); font-weight: 600; letter-spacing: -.02em; margin: 6px 0 0; position: relative; z-index: 1; }
+  .vv-status b { color: var(--vv-volt); font-variant-numeric: tabular-nums; }
+  .vv-status.vv-alert b { color: #ff8a7a; }
+  .vv-fine { color: #e6e6ec; font-size: 15px; margin: 8px 0 0; position: relative; z-index: 1; }
+  .vv-fine b { font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; }
+
+  .vv-tabs { display: flex; gap: 6px; margin: 16px 0 0; border-bottom: 1px solid var(--color-border-line); }
+  .vv-tab { font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--color-fg-muted); padding: 10px 14px; cursor: pointer; margin-bottom: -1px; }
+  .vv-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--vv-volt-deep); }
+  .vv-tab:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
+  .vv-tab .vv-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; font-size: 12px; background: rgba(192,57,43,.12); color: var(--vv-red); }
+
+  .vv-panel { padding: 18px 0 0; }
+  .vv-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; padding: 20px; margin: 0 0 14px; }
+  .vv-card.vv-red { border-left: 4px solid var(--vv-red); }
+  .vv-card.vv-amber { border-left: 4px solid var(--vv-amber); }
+  .vv-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-fg-muted); margin: 0 0 6px; }
+  .vv-h2 { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; line-height: 1.25; }
+  .vv-p { font-size: 15px; line-height: 1.55; margin: 8px 0 0; max-width: 70ch; }
+  .vv-p b, .vv-num { font-variant-numeric: tabular-nums; }
+  .vv-muted { color: var(--color-fg-muted); font-size: 13px; }
+  .vv-late { color: var(--vv-red); font-weight: 600; }
+
+  .vv-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+  .vv-btn { font: inherit; font-size: 15px; font-weight: 600; border: 2px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); border-radius: 12px; padding: 12px 18px; cursor: pointer; text-align: left; }
+  .vv-btn:hover { border-color: var(--vv-volt-deep); }
+  .vv-btn:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
+  .vv-btn[aria-pressed="true"] { background: var(--vv-abyss); color: #fff; border-color: var(--vv-abyss); }
+  .vv-btn[aria-pressed="true"]::before { content: "✓ "; color: var(--vv-volt); }
+  .vv-link { font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: var(--color-fg-muted); text-decoration: underline; cursor: pointer; }
+  .vv-next { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(111,217,160,.16); font-size: 15px; line-height: 1.5; }
+  .vv-next.vv-warn { background: rgba(192,57,43,.10); }
+  .vv-open { color: var(--vv-volt-deep); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+  .vv-open:hover { color: var(--vv-sky); }
+  .vv-why summary { cursor: pointer; font-size: 13px; color: var(--color-fg-muted); margin: 12px 0 0; }
+  .vv-why p { font-size: 14px; line-height: 1.55; max-width: 70ch; }
+
+  .vv-steps { margin: 12px 0 0; padding-left: 22px; font-size: 15px; line-height: 1.6; max-width: 70ch; }
+  .vv-chart { position: relative; min-height: 190px; margin: 14px 0 0; }
+  .vv-chart svg { display: block; width: 100%; }
+  .vv-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: inherit; }
+  .vv-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 7px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap; }
+
+  .vv-list { margin: 0; padding: 0; list-style: none; }
+  .vv-item { border-top: 1px solid var(--color-border-line); }
+  .vv-item:first-child { border-top: 0; }
+  .vv-item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 0; font-size: 15px; align-items: baseline; }
+  .vv-item summary::-webkit-details-marker { display: none; }
+  .vv-item summary::before { content: "›"; display: inline-block; margin-right: 8px; color: var(--color-fg-muted); transition: transform .15s; }
+  .vv-item[open] summary::before { transform: rotate(90deg); }
+  .vv-stake { font-weight: 600; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vv-stake.vv-zero { color: var(--color-fg-muted); font-weight: 400; }
+  .vv-item p { margin: 0 0 12px 18px; font-size: 14px; line-height: 1.55; max-width: 70ch; }
+
+  .vv-progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .vv-bar { flex: 1 1 200px; height: 10px; border-radius: 999px; background: rgba(96,100,108,.15); overflow: hidden; }
+  .vv-fill { height: 100%; background: var(--vv-volt-deep); border-radius: 999px; width: 0; }
+  .vv-tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: 14px; background: var(--color-panel); }
+  .vv-table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .vv-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--color-fg-muted); padding: 10px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .vv-table td { padding: 10px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .vv-table tr:last-child td { border-bottom: 0; }
+  .vv-table .vv-r { text-align: right; }
+  .vv-table tr.vv-done td { color: var(--color-fg-muted); }
+  .vv-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--vv-volt-deep); vertical-align: middle; }
+  .vv-dl { display: inline-block; margin: 16px 0 0; background: var(--vv-abyss); color: #fff; text-decoration: none; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; }
+  .vv-dl::after { content: " ↓"; color: var(--vv-volt); }
+  .vv-viewbtn { font: inherit; font-size: 13px; font-weight: 600; background: none; border: 0; padding: 0; color: var(--vv-volt-deep); cursor: pointer; border-bottom: 1px solid currentColor; }
+  .vv-viewbtn:hover { color: var(--vv-sky); }
+  .vv-viewbtn:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
+  .vv-viewer { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 12px 0 4px; white-space: normal; }
+  .vv-viewer figure { margin: 0; }
+  .vv-viewer figcaption { font-size: 12px; color: var(--color-fg-muted); margin: 0 0 6px; }
+  .vv-viewer img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border-line); border-radius: 8px; background: #fff; }
+  .vv-viewer .vv-actions { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .vv-table td.vv-viewcell { white-space: normal; background: var(--color-bg); }
+  button.vv-dl { border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: 14px; }
+  .vv-fold { margin: 14px 0 0; font-size: 14px; }
+  .vv-fold summary { cursor: pointer; color: var(--color-fg-muted); }
+  .vv-fold ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+  @media print { .vv-band { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .vv-tabs { display: none; } .vv-tablewrap { overflow: visible; } }
+</style>
+
+<div class="vv">
+  <header class="vv-band" id="top">
+    <div class="vv-top">
+      <div class="vv-mark"><span class="vv-dot"></span>VoltView</div>
+      <span class="vv-pill">Water · prototype</span>
+    </div>
+    <p class="vv-sub">Cloudberry Hospitality · <span data-draw="site" data-source="bills" data-field="site" data-row="0">—</span> · Unicorn Water account <span data-draw="account" data-source="bills" data-field="account" data-row="0">—</span> · updated 21 December 2026</p>
+    <p class="vv-status vv-alert" id="status-some"><b data-draw="needs-count" data-source="totals" data-field="needs_count" data-row="0">—</b> thing needs you today</p>
+    <p class="vv-status" id="status-none" hidden>Nothing needs you today</p>
+    <p class="vv-fine"><b data-draw="paid-count" data-source="totals" data-field="paid_count" data-row="0">—</b> bills are paid. <b data-draw="billed" data-source="totals" data-field="billed" data-row="0">—</b> billed over two years.</p>
+  </header>
+
+  <nav class="vv-tabs" role="tablist" aria-label="Views">
+    <button class="vv-tab" role="tab" id="tab-needs" aria-controls="needs" aria-selected="true">What needs you<span class="vv-count" data-draw="tab-count" data-source="totals" data-field="needs_count" data-row="0">—</span></button>
+    <button class="vv-tab" role="tab" id="tab-payments" aria-controls="payments" aria-selected="false">Check payments</button>
+  </nav>
+
+  <section class="vv-panel" id="needs" role="tabpanel" aria-labelledby="tab-needs">
+    <div data-draw="decisions" data-source="bills mine"></div>
+    <p class="vv-muted" id="unsaved" hidden>That wasn't saved. Try again, or just reply to our email.</p>
+
+    <article class="vv-card vv-amber" id="leak-card" data-embeddable>
+      <p class="vv-kicker">Worth acting on</p>
+      <h2 class="vv-h2">You may have a leak</h2>
+      <p class="vv-p">In every reading period this year the site used about <b data-draw="leak-lpd" data-source="leak" data-field="extra_litres_per_day" data-row="0">—</b> litres a day more than a year earlier, by much the same amount in summer and winter. That costs about <b data-draw="leak-hi" data-source="leak" data-field="cost_high" data-row="0">—</b> a year, or <b data-draw="leak-lo" data-source="leak" data-field="cost_low" data-row="0">—</b> if it's an underground pipe, where the sewerage part can usually be claimed back.</p>
+      <div class="vv-chart" data-draw="leak-chart" data-source="usage"></div>
+      <p class="vv-p"><strong>A 10-minute check for your site manager:</strong></p>
+      <ol class="vv-steps">
+        <li>Pick the quietest two hours (for a hotel, usually the middle of the night) and make sure nothing is using water.</li>
+        <li>Read meter <b data-draw="meter" data-source="leak" data-field="meter" data-row="0">—</b> at the start and at the end.</li>
+        <li>If the number moved, call a plumber. If the leak turns out to be underground, ask Unicorn for a leak allowance once it's fixed.</li>
+      </ol>
+    </article>
+
+    <article class="vv-card" id="noticed">
+      <p class="vv-kicker">Also noticed</p>
+      <h2 class="vv-h2">Nothing urgent, but worth knowing</h2>
+      <ul class="vv-list" data-draw="findings" data-source="findings"></ul>
+    </article>
+  </section>
+
+  <section class="vv-panel" id="payments" role="tabpanel" aria-labelledby="tab-payments" hidden>
+    <article class="vv-card" id="tick-off">
+      <p class="vv-kicker">For finance</p>
+      <h2 class="vv-h2">Tick off each payment on your bank statement</h2>
+      <p class="vv-p">Bills never say "paid": each payment shows on the next bill. So check them against your own bank statement. Oldest first, as your statement runs.</p>
+      <div class="vv-progress">
+        <span class="vv-num"><b data-draw="ticked" data-source="progress" data-field="ticked" data-row="0">—</b> of <b data-draw="to-tick" data-source="progress" data-field="to_tick" data-row="0">—</b> found</span>
+        <div class="vv-bar" aria-hidden="true"><div class="vv-fill" data-draw="fill" data-source="progress"></div></div>
+        <span class="vv-muted"><b data-draw="paid-amount" data-source="totals" data-field="paid_amount" data-row="0">—</b> paid in total</span>
+      </div>
+      <div class="vv-tablewrap">
+        <table class="vv-table" id="pay-table" data-source="bills" data-row-key="bill">
+          <thead><tr>
+            <th data-field="usage_month">Month</th>
+            <th data-field="bill">Bill</th>
+            <th data-field="paid_on">Paid on</th>
+            <th class="vv-r" data-field="paid">Amount</th>
+            <th data-field="seen_on">Proof</th>
+            <th>Found on statement</th>
+          </tr></thead>
+          <tbody data-draw="pay-rows"></tbody>
+        </table>
+      </div>
+      <details class="vv-fold" id="not-paid">
+        <summary>Not on this list: the newest bill, and cancelled bills and credit notes</summary>
+        <ul data-draw="others" data-source="bills"></ul>
+      </details>
+      <button type="button" class="vv-dl" id="dl-sheet">Download the full spreadsheet</button>
+      <p class="vv-muted" id="dl-failed" hidden>That didn't download. Try again, or ask us to email it.</p>
+      <p class="vv-muted">Every number on this page shows where it came from: open Sources at the top right. Each bill was put through up to 17 checks, and no figure is ever changed.</p>
+    </article>
+  </section>
+</div>
+
+<script>
+  dash.calc('totals', {
+    title: 'Bill totals',
+    description: 'Counts and sums over the bill rows: what needs a decision, what is paid, and what was billed.',
+    inputs: ['bills'],
+    fn: (bills) => {
+      const n = (v) => Number(v) || 0;
+      const round = (x) => Math.round(x * 100) / 100;
+      const needs = bills.filter((b) => b.needs_you === 'Yes');
+      const paid = bills.filter((b) => b.paid_on);
+      const counted = bills.filter((b) => b.counted === 'Yes');
+      return [{
+        needs_count: needs.length,
+        needs_amount: round(d3.sum(needs, (b) => n(b.amount))),
+        paid_count: paid.length,
+        paid_amount: round(d3.sum(paid, (b) => n(b.paid))),
+        billed: round(d3.sum(counted, (b) => n(b.total))),
+        bills_counted: counted.length,
+      }];
+    },
+  });
+  dash.calc('progress', {
+    title: 'Payments found on the bank statement',
+    description: 'How many paid bills you have ticked as found on your bank statement.',
+    inputs: ['bills', 'mine'],
+    fn: (bills, mine) => {
+      const ticked = new Set(mine.filter((m) => m.ticked).map((m) => m.bill || m.id));
+      const paid = bills.filter((b) => b.paid_on);
+      return [{ ticked: paid.filter((b) => ticked.has(b.bill)).length, to_tick: paid.length }];
+    },
+  });
+
+  window.vv = {
+    gbp: (v) => (v == null || v === '' ? '—' : '£' + d3.format(',.2f')(Number(v))),
+    gbp0: (v) => (v == null || v === '' ? '—' : '£' + d3.format(',.0f')(Number(v))),
+    date: (s) => (s ? d3.utcFormat('%d %b %Y')(d3.utcParse('%Y-%m-%d')(String(s).slice(0, 10))) : '—'),
+    safePdf: (u) => (/^\/_blob\/[0-9a-f]{32}$/.test(String(u || '')) ? u : null),
+    put(el, id, fn) {
+      const s = dash.data(id);
+      if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+      const row = s.status === 'ok' && s.data && s.data[0];
+      el.textContent = row ? fn(row) : (s.status === 'error' ? "couldn't load" : '—');
+    },
+    mine() {
+      const m = dash.data('mine'); const by = {};
+      (m.status === 'ok' ? m.data : []).forEach((r) => { by[r.bill || r.id] = r; });
+      return by;
+    },
+    async save(bill, patch, current) {
+      let ok = true;
+      try {
+        const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+        const id = await user.id();
+        const row = Object.assign({ bill }, current || {}, patch, { at: new Date().toISOString() });
+        delete row.id;
+        await db.doc(`data/users/${id}/decisions/bills/${bill}`).set(row);
+      } catch (e) { ok = false; }
+      document.querySelectorAll('#unsaved').forEach((p) => { p.hidden = ok; });
+    },
+    open: {},   // which bills have their pages shown, by drawing
+    // A button that shows or hides the bill's pages inside the page (links out of the dashboard are blocked).
+    viewBtn(r, label, drawing) {
+      const key = drawing + ':' + r.bill;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'vv-viewbtn';
+      b.textContent = vv.open[key] ? 'Hide' : label;
+      b.setAttribute('aria-expanded', vv.open[key] ? 'true' : 'false');
+      b.addEventListener('click', () => { vv.open[key] = !vv.open[key]; dash.draw(drawing); });
+      return b;
+    },
+    isOpen: (r, drawing) => !!vv.open[drawing + ':' + r.bill],
+    // The pages themselves: the bill, and (for a paid bill) the later bill's page that lists the payment.
+    viewer(r) {
+      const box = document.createElement('div'); box.className = 'vv-viewer';
+      const fig = (url, cap) => {
+        if (!vv.safePdf(url)) return;
+        const f = document.createElement('figure'); const c = document.createElement('figcaption'); c.textContent = cap;
+        const img = document.createElement('img'); img.src = url; img.alt = cap; img.loading = 'lazy';
+        f.append(c, img); box.append(f);
+      };
+      fig(r.img_bill, `Bill ${r.bill}, page 1: the amount`);
+      if (r.img_proof) fig(r.img_proof, `${r.seen_on}: where the ${vv.gbp(r.paid)} payment is listed`);
+      const acts = document.createElement('div'); acts.className = 'vv-actions';
+      const dl = document.createElement('button'); dl.type = 'button'; dl.className = 'vv-viewbtn'; dl.textContent = 'Download the PDF';
+      const msg = document.createElement('span'); msg.className = 'vv-muted';
+      dl.addEventListener('click', async () => { msg.textContent = await vv.download(r.pdf, r.file); });
+      acts.append(dl, msg); box.append(acts);
+      return box;
+    },
+    async download(url, filename) {
+      if (!vv.safePdf(url)) return 'Not available.';
+      try {
+        const downloads = await claude.use('downloads');
+        if (!downloads) return 'Downloads aren\u2019t available here.';
+        const blob = await (await fetch(url)).blob();
+        await downloads.save({ filename, data: blob });
+        return '';
+      } catch (e) { return 'That didn\u2019t download. Try again.'; }
+    },
+  };
+  document.querySelectorAll('#dl-sheet').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const m = await vv.download('/_blob/06aca685b07d246a0299462bbfb14dc4', 'Cloudberry water bills.xlsx');
+      document.querySelectorAll('#dl-failed').forEach((p) => { p.hidden = !m; });
+    });
+  });
+
+  dash.draw('site', (el) => vv.put(el, 'bills', (r) => r.site));
+  dash.draw('account', (el) => vv.put(el, 'bills', (r) => r.account));
+  dash.draw('needs-count', (el) => vv.put(el, 'totals', (r) => r.needs_count));
+  dash.draw('tab-count', (el) => vv.put(el, 'totals', (r) => r.needs_count));
+  dash.draw('paid-count', (el) => vv.put(el, 'totals', (r) => r.paid_count));
+  dash.draw('billed', (el) => vv.put(el, 'totals', (r) => vv.gbp(r.billed)));
+  dash.draw('paid-amount', (el) => vv.put(el, 'totals', (r) => vv.gbp(r.paid_amount)));
+  dash.draw('leak-lpd', (el) => vv.put(el, 'leak', (r) => r.extra_litres_per_day));
+  dash.draw('leak-hi', (el) => vv.put(el, 'leak', (r) => vv.gbp0(r.cost_high)));
+  dash.draw('leak-lo', (el) => vv.put(el, 'leak', (r) => vv.gbp0(r.cost_low)));
+  dash.draw('meter', (el) => vv.put(el, 'leak', (r) => r.meter));
+  dash.draw('ticked', (el) => vv.put(el, 'progress', (r) => r.ticked));
+  dash.draw('to-tick', (el) => vv.put(el, 'progress', (r) => r.to_tick));
+  dash.draw('fill', (el) => {
+    const p = dash.data('progress'); const r = p.status === 'ok' && p.data && p.data[0];
+    el.style.width = r && r.to_tick ? Math.round((100 * r.ticked) / r.to_tick) + '%' : '0%';
+  });
+
+  // The status line and the "needs you" count badge depend on the data.
+  dash.onData(() => {
+    const t = dash.data('totals'); const r = t.status === 'ok' && t.data && t.data[0];
+    const none = !!r && r.needs_count === 0;
+    document.querySelectorAll('#status-some').forEach((p) => { p.hidden = none; });
+    document.querySelectorAll('#status-none').forEach((p) => { p.hidden = !none; });
+    document.querySelectorAll('.vv-count').forEach((s) => { s.hidden = none; });
+  });
+
+  // Tabs: one view for the person deciding, one for the person checking payments.
+  (function () {
+    const tabs = [...document.querySelectorAll('.vv-tab')];
+    const open = (id, push) => {
+      tabs.forEach((t) => {
+        const on = t.getAttribute('aria-controls') === id;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.querySelectorAll('#' + t.getAttribute('aria-controls')).forEach((p) => { p.hidden = !on; });
+      });
+      if (push) dash.setLink(id);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => open(t.getAttribute('aria-controls'), true));
+      t.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus(); open(next.getAttribute('aria-controls'), true);
+      });
+    });
+    const start = (location.hash || '').slice(1);
+    if (start === 'payments' || start === 'tick-off') open('payments', false); else open('needs', false);
+    let before = null;
+    window.addEventListener('beforeprint', () => {
+      before = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      document.querySelectorAll('.vv-panel').forEach((p) => { p.hidden = false; });
+    });
+    window.addEventListener('afterprint', () => { if (before) open(before.getAttribute('aria-controls'), false); });
+  })();
+</script>
+
+<script>
+  dash.draw('decisions', (el) => {
+    const b = dash.data('bills');
+    el.classList.remove('dash-skeleton');
+    if (b.status !== 'ok') { el.textContent = b.status === 'error' ? "The bills couldn't be loaded." : ''; return; }
+    const mine = vv.mine();
+    el.replaceChildren();
+    b.data.filter((r) => r.needs_you === 'Yes').forEach((r) => {
+      const cur = mine[r.bill] || {};
+      const card = document.createElement('article'); card.className = 'vv-card vv-red'; card.id = 'bill-' + r.bill;
+      const k = document.createElement('p'); k.className = 'vv-kicker'; k.textContent = 'Needs your answer';
+      const h = document.createElement('h2'); h.className = 'vv-h2';
+      const amt = document.createElement('span'); amt.className = 'vv-num';
+      amt.dataset.source = 'bills'; amt.dataset.field = 'amount'; amt.dataset.where = 'bill=' + encodeURIComponent(r.bill);
+      amt.textContent = vv.gbp(r.amount);
+      const month = r.period_from ? d3.utcFormat('%B')(d3.utcParse('%Y-%m-%d')(r.period_from)) : '';
+      h.append(document.createTextNode(`${month} bill, `), amt);
+      const due = document.createElement('p'); due.className = 'vv-p';
+      due.append(document.createTextNode(`Due ${vv.date(r.due)}. `));
+      if (Number(r.days_overdue) > 0) { const l = document.createElement('span'); l.className = 'vv-late'; l.textContent = `${r.days_overdue} days ago.`; due.append(l); }
+      card.append(k, h, due);
+
+      if (r.question) {
+        // The only open question on this account: how it pays. The answer decides what to do.
+        const q = document.createElement('p'); q.className = 'vv-p';
+        const qs = document.createElement('strong'); qs.textContent = 'How does this account pay Unicorn?';
+        q.append(qs, document.createTextNode(' We can\u2019t tell from the bills, and paying by transfer while a Direct Debit also runs would pay it twice.'));
+        const row = document.createElement('div'); row.className = 'vv-answers';
+        const opts = [['dd', 'By Direct Debit'], ['transfer', 'By bank transfer']];
+        opts.forEach(([v, label]) => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'vv-btn'; btn.textContent = label;
+          btn.setAttribute('aria-pressed', cur.answer === v ? 'true' : 'false');
+          btn.addEventListener('click', () => vv.save(r.bill, { answer: cur.answer === v ? '' : v }, cur));
+          row.append(btn);
+        });
+        card.append(q, row);
+        if (cur.answer) {
+          const next = document.createElement('p');
+          next.className = 'vv-next' + (cur.answer === 'transfer' ? ' vv-warn' : '');
+          next.textContent = cur.answer === 'dd'
+            ? `Nothing to pay. Unicorn should have collected ${vv.gbp(r.amount)} on ${vv.date(r.due)}. Ask finance to check it left the bank, and we'll remember this account is on Direct Debit.`
+            : `Pay ${vv.gbp(r.amount)} now: it was due ${vv.date(r.due)}. Ask finance to make the transfer, and we'll remember this account pays by transfer.`;
+          card.append(next);
+        }
+      } else {
+        const todo = document.createElement('p'); todo.className = 'vv-next vv-warn'; todo.textContent = r.why; card.append(todo);
+      }
+      const foot = document.createElement('p'); foot.className = 'vv-muted';
+      foot.append(vv.viewBtn(r, 'See the bill', 'decisions'), document.createTextNode('   '));
+      const q2 = document.createElement('button'); q2.type = 'button'; q2.className = 'vv-link';
+      q2.textContent = cur.query ? 'Marked: something looks wrong (undo)' : 'Something looks wrong with this bill';
+      q2.addEventListener('click', () => vv.save(r.bill, { query: !cur.query }, cur));
+      foot.append(q2);
+      const why = document.createElement('details'); why.className = 'vv-why';
+      const s = document.createElement('summary'); s.textContent = 'Why we\u2019re asking';
+      const wp = document.createElement('p'); wp.textContent = r.why + (r.question ? ' ' + r.question : '');
+      why.append(s, wp);
+      card.append(foot);
+      if (vv.isOpen(r, 'decisions')) card.append(vv.viewer(r));
+      card.append(why);
+      el.append(card);
+    });
+  });
+
+  dash.draw('findings', (el) => {
+    const f = dash.data('findings');
+    el.classList.remove('dash-skeleton');
+    if (f.status !== 'ok') { el.replaceChildren(); return; }
+    const rank = { Problem: 0, Finding: 1, 'Supplier mistake': 2 };
+    const rows = f.data.map((r, i) => Object.assign({ _i: i }, r))
+      .filter((r) => !/^Water use is up/.test(r.title))
+      .sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3));
+    el.replaceChildren();
+    const short = (r) => {
+      if (r.kind === 'Supplier mistake') return `Bill ${r.bill} has a printing error, but you were charged the right amount`;
+      return r.title;
+    };
+    rows.forEach((r) => {
+      const li = document.createElement('li'); li.className = 'vv-item';
+      const d = document.createElement('details'); d.id = 'noticed-' + r.n;
+      const s = document.createElement('summary');
+      const t = document.createElement('span'); t.textContent = short(r);
+      const st = document.createElement('span'); st.className = 'vv-stake' + (/^None|^No money/.test(r.stake) ? ' vv-zero' : '');
+      st.textContent = /^None|^No money/.test(r.stake) ? 'No money lost' : r.stake;
+      st.dataset.source = 'findings'; st.dataset.field = 'stake'; st.dataset.row = String(r._i);
+      s.append(t, st);
+      const p1 = document.createElement('p'); p1.textContent = r.detail;
+      const p2 = document.createElement('p'); p2.textContent = 'What to do: ' + r.todo;
+      d.append(s, p1, p2); li.append(d); el.append(li);
+    });
+  });
+</script>
+
+<script>
+  dash.draw('leak-chart', {
+    mount(el) {
+      const host = document.createElement('div');
+      const tip = document.createElement('div'); tip.className = 'vv-tip'; tip.hidden = true;
+      el.replaceChildren(host, tip);
+      return { host, tip };
+    },
+    update(el, made) {
+      const u = dash.data('usage');
+      if (u.status !== 'ok') { made.host.textContent = u.status === 'error' ? "The usage data couldn't be loaded." : ''; return; }
+      made.host.replaceChildren();
+      const parse = d3.utcParse('%Y-%m-%d'), fm = d3.utcFormat('%b %Y'), fd = d3.utcFormat('%d %b');
+      const rows = u.data.map((r) => ({ from: parse(r.from), to: parse(r.to), extra: +r.extra, ty: +r.this_year, ly: +r.last_year }));
+      const W = Math.max(260, el.clientWidth || 600), H = 190, m = { t: 22, r: 8, b: 26, l: 8 };
+      const x = d3.scaleBand().domain(rows.map((r, i) => i)).range([m.l, W - m.r]).padding(0.25);
+      const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.extra) * 1.15]).range([H - m.b, m.t]);
+      const svg = d3.select(made.host).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+        .attr('aria-label', `Extra litres a day compared with a year earlier, for each of the last ${rows.length} reading periods. Every bar is about the same height, between ${d3.min(rows, (r) => r.extra)} and ${d3.max(rows, (r) => r.extra)} litres.`);
+      const avg = d3.mean(rows, (r) => r.extra);
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(avg)).attr('y2', y(avg))
+        .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (r, i) => x(i)).attr('width', x.bandwidth()).attr('y', (r) => y(r.extra)).attr('height', (r) => y(0) - y(r.extra))
+        .attr('rx', 4).attr('fill', '#13773f');
+      const every = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor(W / 90))));
+      svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('x', (r, i) => x(i) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle')
+        .text((r, i) => (i % every === 0 ? fm(r.to) : ''));
+      if (x.bandwidth() > 26) {
+        svg.append('g').selectAll('text').data(rows).join('text')
+          .attr('x', (r, i) => x(i) + x.bandwidth() / 2).attr('y', (r) => y(r.extra) - 5).attr('text-anchor', 'middle')
+          .text((r) => '+' + r.extra);
+      }
+      svg.append('text').attr('x', m.l).attr('y', 12).text('Extra litres a day, compared with a year earlier');
+      const show = (event, r) => {
+        const box = el.getBoundingClientRect();
+        made.tip.replaceChildren();
+        [`${fd(r.from)} to ${fd(r.to)} ${r.to.getUTCFullYear()}`, `This year ${d3.format(',')(r.ty)} L/day`, `A year earlier ${d3.format(',')(r.ly)} L/day`, `Extra +${r.extra} L/day`]
+          .forEach((t, i) => { const d = document.createElement('div'); d.textContent = t; if (i === 3) d.style.fontWeight = '600'; made.tip.append(d); });
+        made.tip.hidden = false;
+        const tw = made.tip.offsetWidth;
+        made.tip.style.left = Math.max(0, Math.min(box.width - tw, event.clientX - box.left - tw / 2)) + 'px';
+        made.tip.style.top = Math.max(0, event.clientY - box.top - made.tip.offsetHeight - 12) + 'px';
+      };
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (r, i) => x(i) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+        .attr('fill', 'transparent').on('pointermove', show).on('pointerleave', () => { made.tip.hidden = true; });
+    },
+  });
+
+  dash.draw('pay-rows', (el) => {
+    const b = dash.data('bills');
+    if (b.status !== 'ok') { el.replaceChildren(); return; }
+    const mine = vv.mine();
+    const rows = b.data.filter((r) => r.paid_on).sort((a, c) => String(a.paid_on).localeCompare(String(c.paid_on)));
+    el.replaceChildren();
+    rows.forEach((r) => {
+      const cur = mine[r.bill] || {};
+      const tr = document.createElement('tr'); tr.dataset.key = r.bill; if (cur.ticked) tr.className = 'vv-done';
+      const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.append(c); return c; };
+      td(r.usage_month || '—'); td(r.bill); td(vv.date(r.paid_on)); td(vv.gbp(r.paid), 'vv-r');
+      const proof = td(''); proof.append(vv.viewBtn(r, 'See proof', 'pay-rows'));
+      const tick = td(''); const lab = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox';
+      cb.checked = !!cur.ticked; cb.setAttribute('aria-label', `Found the ${vv.gbp(r.paid)} payment for bill ${r.bill} on the bank statement`);
+      cb.addEventListener('change', () => vv.save(r.bill, { ticked: cb.checked }, cur));
+      lab.append(cb, document.createTextNode(cur.ticked ? ' Found' : '')); tick.append(lab);
+      el.append(tr);
+      if (vv.isOpen(r, 'pay-rows')) {
+        const vr = document.createElement('tr'); const vc = document.createElement('td'); vc.colSpan = 6; vc.className = 'vv-viewcell';
+        vc.append(vv.viewer(r)); vr.append(vc); el.append(vr);
+      }
+    });
+  });
+
+  dash.draw('others', (el) => {
+    const b = dash.data('bills');
+    if (b.status !== 'ok') { el.replaceChildren(); return; }
+    el.replaceChildren();
+    b.data.filter((r) => !r.paid_on).forEach((r) => {
+      const li = document.createElement('li');
+      const what = r.needs_you === 'Yes' ? `newest bill, its payment will show on next month's bill`
+        : r.kind === 'Credit note' ? 'credit note, cancels an earlier bill, nothing to pay'
+        : r.counted === 'No' ? 'cancelled and replaced, never paid' : r.status.toLowerCase();
+      li.append(document.createTextNode(`${r.bill}, ${vv.gbp(r.amount)}: ${what}  `), vv.viewBtn(r, 'See it', 'others'));
+      if (vv.isOpen(r, 'others')) li.append(vv.viewer(r));
+      el.append(li);
+    });
+  });
+</script>
