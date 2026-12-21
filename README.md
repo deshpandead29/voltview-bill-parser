@@ -24,10 +24,12 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 | `docs/REAL_BILLS_TEST.md` | 13 real and sample bills from six other suppliers (Wave, Water Plus, United Utilities, TotalEnergies, Corona, EDF), with and without the AI reader |
 | `docs/REVIEW_FIXES.md` | What three independent reviews (VoltView, Hannah, her bills checker) found, and what was fixed |
 | `voltview_bills/` | The code: `extract` → `templates/` or `ai_fallback` → `validate` → `insights` → `export_xlsx` |
-| `api.py` | A local HTTP API (FastAPI) |
+| `api.py` | The HTTP API (FastAPI). A live copy runs at https://voltview-bill-parser.onrender.com/docs |
 | `tests/` | 61 tests (`test_robustness.py` holds the faults found in code review, each rebuilt from a sample bill), the script that builds the awkward test files, and `tests/followup/` (documents from the review: an overcharge, a re-saved duplicate, a second site, a supplier letter, a scanned page, an underpayment) |
 
 ## Run it
+
+To try the API without installing anything, open https://voltview-bill-parser.onrender.com/docs, pick an endpoint, click "Try it out" and paste the key into the `x-api-key` box. The key is sent separately, not stored here. It's a free server: the first request can take a minute while it wakes up, and the 28-bill batch takes about a minute.
 
 ```bash
 pip install -r requirements.txt
