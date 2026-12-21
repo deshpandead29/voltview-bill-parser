@@ -8,7 +8,7 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 
 | Path | What it is |
 |---|---|
-| `dashboard/` | The dashboard Hannah gets as a link: two tabs, "What needs you" (one decision, the leak, other findings) and "Check payments" (tick each payment off against the bank, with the bill and its proof side by side). `build_data.py` builds its data from `outputs/batch.json`; `index.html` is the page. Why it looks the way it does: `docs/DASHBOARD_REDESIGN.md` |
+| `dashboard/` | The dashboard Hannah gets as a link: two tabs, "What needs you" (one decision, the leak, other findings) and "Check payments" (tick each payment off against the bank, with the bill and its proof side by side). `build_data.py` builds its data from `outputs/batch.json`; `index.html` is the page. This is the source of the live dashboard (link in the write-up). It runs on claude.ai and doesn't open as a standalone file. Why it looks the way it does: `docs/DASHBOARD_REDESIGN.md` |
 | `outputs/Cloudberry water bills.xlsx` | The spreadsheet for Hannah. Tabs ordered by who uses them. Hannah's: **To approve** (only what needs her; the 27 bills already paid or cancelled are folded underneath, each with an Open link to the PDF), **Worth a look**, **Your bills**, **Usage trend**. Then grey evidence tabs for a checker: Bill details, Monthly, Charge lines, Meter readings, All checks. Run the CLI to copy the PDFs into `outputs/Bills/` so the links work |
 | `outputs/json/` | One JSON file per document, in the format the API returns |
 | `outputs/batch.json` | All documents plus the checks run across bills and the findings |
