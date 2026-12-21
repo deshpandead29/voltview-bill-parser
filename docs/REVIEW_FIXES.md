@@ -54,6 +54,10 @@ Two more reviews tried to break the code itself rather than the spreadsheet: one
 
 Still open: payments are de-duplicated by account, date and amount, so two genuine payments of the same amount on the same day would count as one. That leaves a bill held, never wrongly paid.
 
+## Third round: a simpler spreadsheet
+
+The spreadsheet had ten tabs: five for Hannah and five grey evidence tabs. That's too much for a finance team checking a bank statement. It now has three. **Summary** says what needs you, what we found and the totals. **Bills** has one row per document, oldest first, with a one-word status and a yellow "Found on bank statement" column. **Checks** has one row per document with its result. Charge lines, meter readings, the monthly table and the usage chart are dropped from the spreadsheet; they're still in the JSON and on the dashboard. The totals are still formulas that survive sorting and new rows (`test_spreadsheet_summary_survives_sorting_and_new_rows`).
+
 ## Not changed
 
 - The links to the bills only work when the spreadsheet sits next to its Bills folder (the zip keeps them together). Opening it from inside the zip or an email preview breaks them. Hosting the bills would fix this.

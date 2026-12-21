@@ -1,6 +1,6 @@
 {
   "sheet_name": "Your bills",
-  "description": "Hannah's view: one row per document. Swap this file for her own sheet's layout once we have it.",
+  "description": "layout=default uses the built-in Bills tab (Month, Bill number, Period, Amount, Due, Status, Note, Paid on, Paid, Found on bank statement). Give another file, like columns_cloudberry_example.json, to use a customer's own columns instead.",
   "columns": [
     {
       "header": "Usage month",

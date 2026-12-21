@@ -5,10 +5,10 @@
 ## What you do
 
 1. Forward or upload your bills as they arrive, in any order. Credit notes and statements can go in too.
-2. Open the spreadsheet we send back. The first tab, **To approve**, shows only the bills that need you. Everything already paid or cancelled is folded away underneath.
-3. Fill in the yellow column (Approve, Hold or Query) and pass it to Finance.
+2. Open the spreadsheet we send back. The first tab, **Summary**, says what needs you, what we found, and the totals.
+3. Finance ticks the yellow "Found on bank statement" column on the **Bills** tab as they match each payment.
 
-The spreadsheet has four tabs for you (To approve, Worth a look, Your bills, Usage trend). The grey tabs after them are the evidence, for whoever checks our work.
+The spreadsheet has three tabs: Summary, Bills (every document, oldest first) and Checks (what we checked on each bill).
 
 ## What we do with each bill
 
@@ -44,7 +44,7 @@ The spreadsheet has four tabs for you (To approve, Worth a look, Your bills, Usa
 
 - **Open the bill.** Every row has an "Open" link to the PDF it came from, and says where we saw the payment, for example: "Payment of £899.92 on 15/03/2025 shown on bill 20010472005 page 3".
 - **Compare with your own records.** Check the "Already paid" bills against your bank statement or finance system. That proves our "paid" list with your records, not ours.
-- **Look at the evidence tabs.** The grey **All checks** tab lists every check on every bill and whether it passed. Every charge, reading and total in the data record says which page it came from.
+- **Look at the Checks tab.** It says how many checks each bill passed and, for any that failed, what didn't add up. Every charge, reading and total in the data record says which page it came from.
 
 ## Building trust, step by step
 

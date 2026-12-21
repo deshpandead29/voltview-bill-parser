@@ -36,7 +36,7 @@ Bills never say "paid". A payment only appears on the account page of a *later* 
 
 ## Audit trail
 
-Every document carries `validation.checks`: each check that applied, in plain English, with `passed` or `failed`. That's 17 checks for a bill and 14 for a credit note. The spreadsheet shows a one-line summary on every row and the full list on the All checks tab. This is what a reviewer uses in the first months, before they trust the output without re-checking.
+Every document carries `validation.checks`: each check that applied, in plain English, with `passed` or `failed`. That's 17 checks for a bill and 14 for a credit note. The spreadsheet's Checks tab shows each bill's result ("17 of 17 checks passed") and what failed; the full list is in the JSON. This is what a reviewer uses in the first months, before they trust the output without re-checking.
 
 ## Routing
 

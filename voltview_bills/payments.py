@@ -165,7 +165,7 @@ def assign_payment_status(docs: list[dict], as_of: date, accounts: dict | None =
             pay["recommendation"] = "query"
             pay["reason"] = (("Paid, but there's a problem with this bill: " if already
                               else "Don't pay yet, there's a problem with this bill: ")
-                             + first + (f" (and {len(problems) - 1} more on 'Worth a look')" if len(problems) > 1 else "")
+                             + first + (f" (and {len(problems) - 1} more on the Checks tab)" if len(problems) > 1 else "")
                              + " Query it with the supplier.")
     return account_flags
 

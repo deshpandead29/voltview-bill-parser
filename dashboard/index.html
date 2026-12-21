@@ -1,137 +1,159 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
 <style>
-  .vv { --vv-abyss: #000710; --vv-volt: #6fd9a0; --vv-volt-deep: #13773f; --vv-sky: #5bb2ec; --vv-amber: #ffd54a; --vv-red: #c0392b;
-        font-family: Haffer, "Helvetica Neue", Arial, sans-serif; color: var(--color-fg); max-width: 980px; }
+  .vv { --ink: #17212d; --muted: #647181; --bg: #f7f8fa; --line: #e1e5e9; --surface: #fff; --shadow: 0 1px 2px rgba(23,33,45,.04);
+        --abyss: #000710; --volt: #6fd9a0; --green: #13773f; --green-soft: #eaf6ef; --sky: #5bb2ec;
+        --warn: #8a5606; --warn-soft: #fff6df; --danger: #b42332; --danger-soft: #fff1f2; --radius: 12px;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+        background: var(--bg); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; max-width: 1000px; }
   .vv * { box-sizing: border-box; }
-  .vv-band { background: var(--vv-abyss); color: #f3f3f7; border-radius: 16px; padding: 20px 24px 24px; position: relative; overflow: hidden; }
-  .vv-band::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(520px 200px at 100% 0%, rgba(91,178,236,.22), transparent 70%); }
-  .vv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
-  .vv-mark { font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 9px; }
-  .vv-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--vv-volt); display: inline-block; }
-  .vv-pill { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--vv-sky); background: rgba(91,178,236,.14); border-radius: 999px; padding: 5px 11px; }
-  .vv-sub { color: #b9bbc6; font-size: 13px; margin: 16px 0 0; position: relative; z-index: 1; }
-  .vv-status { font-size: clamp(26px, 4.5vw, 38px); font-weight: 600; letter-spacing: -.02em; margin: 6px 0 0; position: relative; z-index: 1; }
-  .vv-status b { color: var(--vv-volt); font-variant-numeric: tabular-nums; }
-  .vv-status.vv-alert b { color: #ff8a7a; }
-  .vv-fine { color: #e6e6ec; font-size: 15px; margin: 8px 0 0; position: relative; z-index: 1; }
-  .vv-fine b { font-variant-numeric: tabular-nums; color: #fff; font-weight: 600; }
+  .vv-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; height: auto; min-height: 60px;
+        padding: 10px 24px; background: rgba(255,255,255,.94); border-bottom: 1px solid var(--line); }
+  .vv-lockup { display: flex; align-items: center; gap: 12px; }
+  .vv-symbol { width: 38px; height: 38px; border-radius: 9px; background: var(--abyss); color: #fff; display: grid; place-items: center;
+        font-size: 12px; font-weight: 800; letter-spacing: -.02em; position: relative; }
+  .vv-symbol::after { content: ""; position: absolute; right: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--volt); }
+  .vv-lockup strong { display: block; font-size: 17px; letter-spacing: -.01em; line-height: 1.2; }
+  .vv-lockup small { display: block; margin-top: 3px; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+  .vv-chips { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .vv-chip { font-size: 12px; color: #4d5868; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  .vv-tag { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--warn); background: var(--warn-soft); border-radius: 5px; padding: 4px 7px; }
 
-  .vv-tabs { display: flex; gap: 6px; margin: 16px 0 0; border-bottom: 1px solid var(--color-border-line); }
-  .vv-tab { font: inherit; font-size: 15px; font-weight: 600; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--color-fg-muted); padding: 10px 14px; cursor: pointer; margin-bottom: -1px; }
-  .vv-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--vv-volt-deep); }
-  .vv-tab:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
-  .vv-tab .vv-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; font-size: 12px; background: rgba(192,57,43,.12); color: var(--vv-red); }
+  .vv-body { padding: 28px 24px 32px; }
+  .vv-eyebrow, .vv-kicker { display: block; font-size: 11px; font-weight: 800; letter-spacing: .085em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .vv-status { font-size: clamp(26px, 4vw, 34px); font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+  .vv-status b { font-variant-numeric: tabular-nums; color: var(--danger); }
+  .vv-subtitle { color: var(--muted); font-size: 14px; line-height: 1.45; margin: 9px 0 0; }
+
+  .vv-tabs { display: flex; gap: 2px; margin: 22px 0 0; border-bottom: 1px solid var(--line); }
+  .vv-tab { font: inherit; font-size: 14px; font-weight: 650; min-height: 43px; padding: 11px 14px 12px; background: none; border: 0; border-bottom: 2px solid transparent;
+        color: var(--muted); cursor: pointer; margin-bottom: -1px; transition: background .16s ease, color .16s ease; border-radius: 8px 8px 0 0; }
+  .vv-tab:hover { color: var(--ink); background: #f1f4f8; }
+  .vv-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--green); }
+  .vv-tab:focus-visible { outline: 3px solid rgba(91,178,236,.35); outline-offset: 1px; }
+  .vv-tab .vv-count { display: inline-grid; place-items: center; min-width: 23px; height: 22px; margin-left: 6px; padding: 0 7px; border-radius: 6px;
+        font-size: 11px; background: var(--danger-soft); color: var(--danger); }
 
   .vv-panel { padding: 18px 0 0; }
-  .vv-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 14px; padding: 20px; margin: 0 0 14px; }
-  .vv-card.vv-red { border-left: 4px solid var(--vv-red); }
-  .vv-card.vv-amber { border-left: 4px solid var(--vv-amber); }
-  .vv-kicker { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-fg-muted); margin: 0 0 6px; }
-  .vv-h2 { font-size: 21px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; line-height: 1.25; }
-  .vv-p { font-size: 15px; line-height: 1.55; margin: 8px 0 0; max-width: 70ch; }
-  .vv-p b, .vv-num { font-variant-numeric: tabular-nums; }
-  .vv-muted { color: var(--color-fg-muted); font-size: 13px; }
-  .vv-late { color: var(--vv-red); font-weight: 600; }
+  .vv-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; margin: 0 0 14px; }
+  .vv-card.vv-red { box-shadow: inset 3px 0 0 var(--danger), var(--shadow); }
+  .vv-card.vv-amber { box-shadow: inset 3px 0 0 #e0a400, var(--shadow); }
+  .vv-card.vv-calm { box-shadow: inset 3px 0 0 var(--green), var(--shadow); }
+  .vv-h2 { font-size: 20px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; margin: 0 0 6px; }
+  .vv-p { font-size: 15px; line-height: 1.55; margin: 8px 0 0; max-width: 68ch; color: #3e4859; }
+  .vv-p b, .vv-num { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .vv-muted { color: var(--muted); font-size: 13px; }
+  .vv-late { display: inline-flex; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 750; background: var(--danger-soft); color: var(--danger); margin-left: 4px; }
 
-  .vv-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
-  .vv-btn { font: inherit; font-size: 15px; font-weight: 600; border: 2px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); border-radius: 12px; padding: 12px 18px; cursor: pointer; text-align: left; }
-  .vv-btn:hover { border-color: var(--vv-volt-deep); }
-  .vv-btn:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
-  .vv-btn[aria-pressed="true"] { background: var(--vv-abyss); color: #fff; border-color: var(--vv-abyss); }
-  .vv-btn[aria-pressed="true"]::before { content: "✓ "; color: var(--vv-volt); }
-  .vv-link { font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: var(--color-fg-muted); text-decoration: underline; cursor: pointer; }
-  .vv-next { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(111,217,160,.16); font-size: 15px; line-height: 1.5; }
-  .vv-next.vv-warn { background: rgba(192,57,43,.10); }
-  .vv-open { color: var(--vv-volt-deep); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
-  .vv-open:hover { color: var(--vv-sky); }
-  .vv-why summary { cursor: pointer; font-size: 13px; color: var(--color-fg-muted); margin: 12px 0 0; }
-  .vv-why p { font-size: 14px; line-height: 1.55; max-width: 70ch; }
+  .vv-answers { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+  .vv-btn { font: inherit; font-size: 14px; font-weight: 650; min-height: 42px; padding: 9px 16px; border-radius: 10px; cursor: pointer;
+        border: 1px solid var(--line); background: #fff; color: #3e4859; transition: background .16s ease, border-color .16s ease, box-shadow .16s ease; }
+  .vv-btn:hover { color: var(--ink); background: #f7f9fb; border-color: #b6bfca; }
+  .vv-btn:active { transform: translateY(1px); }
+  .vv-btn:focus-visible { outline: 3px solid rgba(91,178,236,.35); outline-offset: 1px; }
+  .vv-btn[aria-pressed="true"] { background: var(--abyss); color: #fff; border-color: var(--abyss); box-shadow: 0 4px 12px rgba(0,7,16,.18); }
+  .vv-btn[aria-pressed="true"]::before { content: "✓ "; color: var(--volt); }
+  .vv-next { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-size: 14px; line-height: 1.5; font-weight: 600; }
+  .vv-next.vv-warn { background: var(--danger-soft); color: var(--danger); }
+  .vv-next strong { color: inherit; }
+  .vv-card.vv-amber .vv-next { background: var(--warn-soft); color: var(--warn); }
 
-  .vv-steps { margin: 12px 0 0; padding-left: 22px; font-size: 15px; line-height: 1.6; max-width: 70ch; }
+  .vv-viewbtn, .vv-why summary { font: inherit; font-size: 13px; font-weight: 750; background: none; border: 0; padding: 0; color: var(--green); cursor: pointer; }
+  .vv-viewbtn::after { content: " →"; }
+  .vv-viewbtn[aria-expanded="true"]::after { content: ""; }
+  .vv-viewbtn:hover, .vv-why summary:hover { color: #0c5a2f; }
+  .vv-viewbtn:focus-visible, .vv-why summary:focus-visible { outline: 3px solid rgba(91,178,236,.35); outline-offset: 2px; border-radius: 4px; }
+  .vv-why { margin: 14px 0 0; }
+  .vv-why p { font-size: 14px; line-height: 1.55; max-width: 68ch; color: #3e4859; }
+  .vv-viewer { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 14px 0 4px; white-space: normal; }
+  .vv-viewer figure { margin: 0; }
+  .vv-viewer figcaption { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .vv-viewer img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .vv-viewer .vv-actions { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+
   .vv-chart { position: relative; min-height: 190px; margin: 14px 0 0; }
   .vv-chart svg { display: block; width: 100%; }
-  .vv-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: inherit; }
-  .vv-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 7px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap; }
+  .vv-chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .vv-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(23,33,45,.10); border-radius: 10px; padding: 7px 10px; font-size: 12px; line-height: 1.45; white-space: nowrap; color: var(--ink); }
 
-  .vv-list { margin: 0; padding: 0; list-style: none; }
-  .vv-item { border-top: 1px solid var(--color-border-line); }
+  .vv-list { margin: 10px 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .vv-item { border-top: 1px solid var(--line); background: #fff; }
   .vv-item:first-child { border-top: 0; }
-  .vv-item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 12px 0; font-size: 15px; align-items: baseline; }
+  .vv-item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 14px; padding: 13px 16px; font-size: 14px; color: #3e4859; align-items: center; }
+  .vv-item summary:hover { background: #f8faff; box-shadow: inset 3px 0 0 var(--green); }
   .vv-item summary::-webkit-details-marker { display: none; }
-  .vv-item summary::before { content: "›"; display: inline-block; margin-right: 8px; color: var(--color-fg-muted); transition: transform .15s; }
-  .vv-item[open] summary::before { transform: rotate(90deg); }
-  .vv-stake { font-weight: 600; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .vv-stake.vv-zero { color: var(--color-fg-muted); font-weight: 400; }
-  .vv-item p { margin: 0 0 12px 18px; font-size: 14px; line-height: 1.55; max-width: 70ch; }
+  .vv-stake { display: inline-flex; white-space: nowrap; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 750; background: var(--warn-soft); color: var(--warn); font-variant-numeric: tabular-nums; }
+  .vv-stake.vv-zero { background: var(--green-soft); color: var(--green); }
+  .vv-item p { margin: 0 16px 12px; font-size: 14px; line-height: 1.55; max-width: 68ch; color: #3e4859; }
 
-  .vv-progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 14px; }
-  .vv-bar { flex: 1 1 200px; height: 10px; border-radius: 999px; background: rgba(96,100,108,.15); overflow: hidden; }
-  .vv-fill { height: 100%; background: var(--vv-volt-deep); border-radius: 999px; width: 0; }
-  .vv-tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: 14px; background: var(--color-panel); }
-  .vv-table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .vv-table th { text-align: left; font-weight: 600; font-size: 12px; color: var(--color-fg-muted); padding: 10px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
-  .vv-table td { padding: 10px 12px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .vv-progress { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 16px; font-size: 14px; }
+  .vv-bar { flex: 1 1 200px; height: 8px; border-radius: 999px; background: #edf0f4; overflow: hidden; }
+  .vv-fill { height: 100%; background: var(--green); border-radius: 999px; width: 0; transition: width .3s ease; }
+  .vv-tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow); }
+  .vv-table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; color: #4d5868; }
+  .vv-table th { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .085em; text-transform: uppercase; color: var(--muted);
+        padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; background: #fbfcfd; }
+  .vv-table td { padding: 14px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .vv-table tbody tr:hover td { background: #f8faff; }
+  .vv-table tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--green); }
   .vv-table tr:last-child td { border-bottom: 0; }
+  .vv-table td:first-child { color: var(--ink); font-weight: 650; }
   .vv-table .vv-r { text-align: right; }
-  .vv-table tr.vv-done td { color: var(--color-fg-muted); }
-  .vv-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--vv-volt-deep); vertical-align: middle; }
-  .vv-dl { display: inline-block; margin: 16px 0 0; background: var(--vv-abyss); color: #fff; text-decoration: none; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; }
-  .vv-dl::after { content: " ↓"; color: var(--vv-volt); }
-  .vv-viewbtn { font: inherit; font-size: 13px; font-weight: 600; background: none; border: 0; padding: 0; color: var(--vv-volt-deep); cursor: pointer; border-bottom: 1px solid currentColor; }
-  .vv-viewbtn:hover { color: var(--vv-sky); }
-  .vv-viewbtn:focus-visible { outline: 2px solid var(--vv-sky); outline-offset: 2px; }
-  .vv-viewer { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 12px 0 4px; white-space: normal; }
-  .vv-viewer figure { margin: 0; }
-  .vv-viewer figcaption { font-size: 12px; color: var(--color-fg-muted); margin: 0 0 6px; }
-  .vv-viewer img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border-line); border-radius: 8px; background: #fff; }
-  .vv-viewer .vv-actions { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 13px; }
-  .vv-table td.vv-viewcell { white-space: normal; background: var(--color-bg); }
-  button.vv-dl { border: 0; cursor: pointer; font: inherit; font-weight: 600; font-size: 14px; }
+  .vv-table tr.vv-done td { color: var(--green); }
+  .vv-table input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); vertical-align: middle; }
+  .vv-table td.vv-viewcell { white-space: normal; background: #fbfcfd; }
+  .vv-dl { display: inline-flex; align-items: center; min-height: 42px; margin: 16px 0 0; background: var(--abyss); color: #fff; border: 0; border-radius: 10px; padding: 9px 16px;
+        font: inherit; font-weight: 650; font-size: 14px; cursor: pointer; }
+  .vv-dl:hover { box-shadow: 0 4px 12px rgba(0,7,16,.2); }
+  .vv-dl::after { content: " ↓"; color: var(--volt); margin-left: 4px; }
   .vv-fold { margin: 14px 0 0; font-size: 14px; }
-  .vv-fold summary { cursor: pointer; color: var(--color-fg-muted); }
-  .vv-fold ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
-  @media print { .vv-band { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .vv-tabs { display: none; } .vv-tablewrap { overflow: visible; } }
+  .vv-fold summary { cursor: pointer; color: var(--muted); font-weight: 650; }
+  .vv-fold ul { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; }
+  @media (max-width: 560px) { .vv-top, .vv-body { padding-left: 16px; padding-right: 16px; } .vv-card { padding: 18px; } }
+  @media print { .vv-tabs { display: none; } .vv-tablewrap { overflow: visible; } }
 </style>
 
 <div class="vv">
-  <header class="vv-band" id="top">
-    <div class="vv-top">
-      <div class="vv-mark"><span class="vv-dot"></span>VoltView</div>
-      <span class="vv-pill">Water · prototype</span>
-    </div>
-    <p class="vv-sub">Cloudberry Hospitality · <span data-draw="site" data-source="bills" data-field="site" data-row="0">—</span> · Unicorn Water account <span data-draw="account" data-source="bills" data-field="account" data-row="0">—</span> · updated 21 December 2026</p>
-    <p class="vv-status vv-alert" id="status-some"><b data-draw="needs-count" data-source="totals" data-field="needs_count" data-row="0">—</b> thing needs you today</p>
-    <p class="vv-status" id="status-none" hidden>Nothing needs you today</p>
-    <p class="vv-fine"><b data-draw="paid-count" data-source="totals" data-field="paid_count" data-row="0">—</b> bills are paid. <b data-draw="billed" data-source="totals" data-field="billed" data-row="0">—</b> billed over two years.</p>
+  <header class="vv-top" id="top">
+    <div class="vv-lockup"><span class="vv-symbol">VV</span><span><strong>VoltView</strong><small>Water bills</small></span></div>
+    <div class="vv-chips"><span class="vv-chip">Cloudberry Hospitality · <span data-draw="site" data-source="bills" data-field="site" data-row="0">—</span></span><span class="vv-tag">Prototype</span></div>
   </header>
+  <div class="vv-body">
+    <span class="vv-eyebrow">Updated 21 December 2026 · Unicorn Water account <span data-draw="account" data-source="bills" data-field="account" data-row="0">—</span></span>
+    <h1 class="vv-status" id="status-some"><b data-draw="needs-count" data-source="totals" data-field="needs_count" data-row="0">—</b> thing needs you today</h1>
+    <h1 class="vv-status" id="status-none" hidden>Nothing needs you today</h1>
+    <p class="vv-subtitle">We read all 28 documents you sent, checked every number, and worked out what's already been paid.</p>
 
   <nav class="vv-tabs" role="tablist" aria-label="Views">
     <button class="vv-tab" role="tab" id="tab-needs" aria-controls="needs" aria-selected="true">What needs you<span class="vv-count" data-draw="tab-count" data-source="totals" data-field="needs_count" data-row="0">—</span></button>
-    <button class="vv-tab" role="tab" id="tab-payments" aria-controls="payments" aria-selected="false">Check payments</button>
+    <button class="vv-tab" role="tab" id="tab-payments" aria-controls="payments" aria-selected="false">Check payments<span class="vv-count vv-left" data-draw="left-count" data-source="progress" data-field="left" data-row="0">—</span></button>
   </nav>
 
   <section class="vv-panel" id="needs" role="tabpanel" aria-labelledby="tab-needs">
-    <div data-draw="decisions" data-source="bills mine"></div>
-    <p class="vv-muted" id="unsaved" hidden>That wasn't saved. Try again, or just reply to our email.</p>
+    <div data-draw="decisions" data-source="bills shared"></div>
+    <p class="vv-muted vv-unsaved" id="unsaved" hidden>That wasn't saved for everyone. Only people with edit access to this page can save answers. Just reply to our email instead.</p>
 
     <article class="vv-card vv-amber" id="leak-card" data-embeddable>
       <p class="vv-kicker">Worth acting on</p>
-      <h2 class="vv-h2">You may have a leak</h2>
-      <p class="vv-p">In every reading period this year the site used about <b data-draw="leak-lpd" data-source="leak" data-field="extra_litres_per_day" data-row="0">—</b> litres a day more than a year earlier, by much the same amount in summer and winter. That costs about <b data-draw="leak-hi" data-source="leak" data-field="cost_high" data-row="0">—</b> a year, or <b data-draw="leak-lo" data-source="leak" data-field="cost_low" data-row="0">—</b> if it's an underground pipe, where the sewerage part can usually be claimed back.</p>
-      <div class="vv-chart" data-draw="leak-chart" data-source="usage"></div>
-      <p class="vv-p"><strong>A 10-minute check for your site manager:</strong></p>
-      <ol class="vv-steps">
-        <li>Pick the quietest two hours (for a hotel, usually the middle of the night) and make sure nothing is using water.</li>
-        <li>Read meter <b data-draw="meter" data-source="leak" data-field="meter" data-row="0">—</b> at the start and at the end.</li>
-        <li>If the number moved, call a plumber. If the leak turns out to be underground, ask Unicorn for a leak allowance once it's fixed.</li>
-      </ol>
+      <h2 class="vv-h2">You may have a leak, costing about <span data-draw="leak-hi" data-source="leak" data-field="cost_high" data-row="0">—</span> a year</h2>
+      <p class="vv-p">The site uses about <b data-draw="leak-lpd" data-source="leak" data-field="extra_litres_per_day" data-row="0">—</b> litres a day more than last year, summer and winter alike.</p>
+      <p class="vv-next"><strong>What to do:</strong> one night, with nothing running, read meter <b data-draw="meter" data-source="leak" data-field="meter" data-row="0">—</b> twice, two hours apart. If the number moved, call a plumber.</p>
+      <details class="vv-why" id="leak-evidence">
+        <summary>Show the evidence</summary>
+        <div class="vv-chart" data-draw="leak-chart" data-source="usage"></div>
+        <p>If it turns out to be an underground pipe, the sewerage part can usually be claimed back, bringing the cost to about <b data-draw="leak-lo" data-source="leak" data-field="cost_low" data-row="0">—</b> a year.</p>
+      </details>
     </article>
 
-    <article class="vv-card" id="noticed">
-      <p class="vv-kicker">Also noticed</p>
-      <h2 class="vv-h2">Nothing urgent, but worth knowing</h2>
-      <ul class="vv-list" data-draw="findings" data-source="findings"></ul>
+    <article class="vv-card vv-calm" id="all-fine">
+      <p class="vv-kicker">Everything else</p>
+      <h2 class="vv-h2">Everything else is fine</h2>
+      <p class="vv-p"><b data-draw="paid-count" data-source="totals" data-field="paid_count" data-row="0">—</b> bills are paid, and we found the proof for each one. Nothing else needs you.</p>
+      <p class="vv-p" id="finance-progress">Finance has found <b data-draw="ticked-2" data-source="progress" data-field="ticked" data-row="0">—</b> of <b data-draw="to-tick-2" data-source="progress" data-field="to_tick" data-row="0">—</b> payments on the bank statement so far.</p>
+      <details class="vv-why" id="noticed">
+        <summary>See the small things we noticed</summary>
+        <ul class="vv-list" data-draw="findings" data-source="findings"></ul>
+      </details>
     </article>
   </section>
 
@@ -139,7 +161,10 @@
     <article class="vv-card" id="tick-off">
       <p class="vv-kicker">For finance</p>
       <h2 class="vv-h2">Tick off each payment on your bank statement</h2>
-      <p class="vv-p">Bills never say "paid": each payment shows on the next bill. So check them against your own bank statement. Oldest first, as your statement runs.</p>
+      <p class="vv-p">Bills never say "paid": each payment shows on the next bill. So check them against your own bank statement. Oldest first, as your statement runs. Your ticks are saved for everyone, so Hannah can see how far you've got.</p>
+      <p class="vv-next" id="newest-dd" hidden><strong>Hannah says this account pays by Direct Debit.</strong> So the newest bill is on your list too: check it left the bank on its due date.</p>
+      <p class="vv-next vv-warn" id="newest-transfer" hidden><strong>Hannah says this account pays by bank transfer.</strong> So the newest bill is on your list to pay. Tick it once the transfer has gone.</p>
+      <p class="vv-next" id="newest-waiting" hidden><strong>Waiting on Hannah:</strong> she hasn't said yet how the newest bill is paid, so it isn't on your list.</p>
       <div class="vv-progress">
         <span class="vv-num"><b data-draw="ticked" data-source="progress" data-field="ticked" data-row="0">—</b> of <b data-draw="to-tick" data-source="progress" data-field="to_tick" data-row="0">—</b> found</span>
         <div class="vv-bar" aria-hidden="true"><div class="vv-fill" data-draw="fill" data-source="progress"></div></div>
@@ -158,26 +183,30 @@
           <tbody data-draw="pay-rows"></tbody>
         </table>
       </div>
+      <p class="vv-muted vv-unsaved" hidden>That wasn't saved for everyone. Only people with edit access to this page can save ticks.</p>
       <details class="vv-fold" id="not-paid">
-        <summary>Not on this list: the newest bill, and cancelled bills and credit notes</summary>
+        <summary>Not on this list: cancelled bills and credit notes, and anything still waiting on Hannah</summary>
         <ul data-draw="others" data-source="bills"></ul>
       </details>
-      <button type="button" class="vv-dl" id="dl-sheet">Download the full spreadsheet</button>
+      <button type="button" class="vv-dl" id="dl-sheet">Download the spreadsheet</button>
       <p class="vv-muted" id="dl-failed" hidden>That didn't download. Try again, or ask us to email it.</p>
       <p class="vv-muted">Every number on this page shows where it came from: open Sources at the top right. Each bill was put through up to 17 checks, and no figure is ever changed.</p>
     </article>
   </section>
+  </div>
 </div>
 
 <script>
   dash.calc('totals', {
     title: 'Bill totals',
     description: 'Counts and sums over the bill rows: what needs a decision, what is paid, and what was billed.',
-    inputs: ['bills'],
-    fn: (bills) => {
+    inputs: ['bills', 'shared'],
+    fn: (bills, shared) => {
       const n = (v) => Number(v) || 0;
       const round = (x) => Math.round(x * 100) / 100;
-      const needs = bills.filter((b) => b.needs_you === 'Yes');
+      const answered = new Set(shared.filter((s) => s.answer).map((s) => s.bill || s.id));
+      // A bill held only on the payment question stops needing Hannah once she has answered it.
+      const needs = bills.filter((b) => b.needs_you === 'Yes' && !(b.question && answered.has(b.bill)));
       const paid = bills.filter((b) => b.paid_on);
       const counted = bills.filter((b) => b.counted === 'Yes');
       return [{
@@ -192,12 +221,13 @@
   });
   dash.calc('progress', {
     title: 'Payments found on the bank statement',
-    description: 'How many paid bills you have ticked as found on your bank statement.',
-    inputs: ['bills', 'mine'],
-    fn: (bills, mine) => {
-      const ticked = new Set(mine.filter((m) => m.ticked).map((m) => m.bill || m.id));
-      const paid = bills.filter((b) => b.paid_on);
-      return [{ ticked: paid.filter((b) => ticked.has(b.bill)).length, to_tick: paid.length }];
+    description: 'Payments ticked as found on the bank statement, out of the paid bills plus the newest bill once Hannah has said how it is paid.',
+    inputs: ['bills', 'shared'],
+    fn: (bills, shared) => {
+      const by = {}; shared.forEach((s) => { by[s.bill || s.id] = s; });
+      const list = bills.filter((b) => b.paid_on || (b.question && by[b.bill] && by[b.bill].answer));
+      const ticked = list.filter((b) => by[b.bill] && by[b.bill].ticked).length;
+      return [{ ticked, to_tick: list.length, left: list.length - ticked }];
     },
   });
 
@@ -213,20 +243,24 @@
       el.textContent = row ? fn(row) : (s.status === 'error' ? "couldn't load" : '—');
     },
     mine() {
-      const m = dash.data('mine'); const by = {};
+      const m = dash.data('shared'); const by = {};
       (m.status === 'ok' ? m.data : []).forEach((r) => { by[r.bill || r.id] = r; });
       return by;
     },
     async save(bill, patch, current) {
       let ok = true;
       try {
-        const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
-        const id = await user.id();
-        const row = Object.assign({ bill }, current || {}, patch, { at: new Date().toISOString() });
+        const db = await claude.use('db');
+        const now = new Date().toISOString();
+        const row = Object.assign({ bill }, current || {}, patch);
+        // A new answer changes what finance is checking, so an earlier tick no longer stands.
+        if ('answer' in patch) { row.answered_at = now; row.ticked = false; }
+        if ('ticked' in patch) row.ticked_at = now;
         delete row.id;
-        await db.doc(`data/users/${id}/decisions/bills/${bill}`).set(row);
+        // Saved for everyone who opens the dashboard: Hannah's answer and finance's ticks are one shared record.
+        await db.doc(`data/shared/bills/${bill}`).set(row);
       } catch (e) { ok = false; }
-      document.querySelectorAll('#unsaved').forEach((p) => { p.hidden = ok; });
+      document.querySelectorAll('.vv-unsaved').forEach((p) => { p.hidden = ok; });
     },
     open: {},   // which bills have their pages shown, by drawing
     // A button that shows or hides the bill's pages inside the page (links out of the dashboard are blocked).
@@ -270,7 +304,7 @@
   };
   document.querySelectorAll('#dl-sheet').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const m = await vv.download('/_blob/06aca685b07d246a0299462bbfb14dc4', 'Cloudberry water bills.xlsx');
+      const m = await vv.download('/_blob/53ab30a01d0039e84cff6c9543714230', 'Cloudberry water bills.xlsx');
       document.querySelectorAll('#dl-failed').forEach((p) => { p.hidden = !m; });
     });
   });
@@ -280,7 +314,6 @@
   dash.draw('needs-count', (el) => vv.put(el, 'totals', (r) => r.needs_count));
   dash.draw('tab-count', (el) => vv.put(el, 'totals', (r) => r.needs_count));
   dash.draw('paid-count', (el) => vv.put(el, 'totals', (r) => r.paid_count));
-  dash.draw('billed', (el) => vv.put(el, 'totals', (r) => vv.gbp(r.billed)));
   dash.draw('paid-amount', (el) => vv.put(el, 'totals', (r) => vv.gbp(r.paid_amount)));
   dash.draw('leak-lpd', (el) => vv.put(el, 'leak', (r) => r.extra_litres_per_day));
   dash.draw('leak-hi', (el) => vv.put(el, 'leak', (r) => vv.gbp0(r.cost_high)));
@@ -288,6 +321,9 @@
   dash.draw('meter', (el) => vv.put(el, 'leak', (r) => r.meter));
   dash.draw('ticked', (el) => vv.put(el, 'progress', (r) => r.ticked));
   dash.draw('to-tick', (el) => vv.put(el, 'progress', (r) => r.to_tick));
+  dash.draw('ticked-2', (el) => vv.put(el, 'progress', (r) => r.ticked));
+  dash.draw('to-tick-2', (el) => vv.put(el, 'progress', (r) => r.to_tick));
+  dash.draw('left-count', (el) => vv.put(el, 'progress', (r) => r.left));
   dash.draw('fill', (el) => {
     const p = dash.data('progress'); const r = p.status === 'ok' && p.data && p.data[0];
     el.style.width = r && r.to_tick ? Math.round((100 * r.ticked) / r.to_tick) + '%' : '0%';
@@ -299,7 +335,16 @@
     const none = !!r && r.needs_count === 0;
     document.querySelectorAll('#status-some').forEach((p) => { p.hidden = none; });
     document.querySelectorAll('#status-none').forEach((p) => { p.hidden = !none; });
-    document.querySelectorAll('.vv-count').forEach((s) => { s.hidden = none; });
+    document.querySelectorAll('.vv-count:not(.vv-left)').forEach((s) => { s.hidden = none; });
+    const p = dash.data('progress'); const pr = p.status === 'ok' && p.data && p.data[0];
+    document.querySelectorAll('.vv-left').forEach((s) => { s.hidden = !pr || pr.left === 0; });
+    // Finance's tab says what Hannah decided about the newest bill, or that it's waiting on her.
+    const b = dash.data('bills'), sh = dash.data('shared');
+    const q = b.status === 'ok' ? b.data.find((x) => x.question) : null;
+    const ans = q && sh.status === 'ok' ? ((sh.data.find((x) => (x.bill || x.id) === q.bill) || {}).answer || '') : null;
+    document.querySelectorAll('#newest-dd').forEach((e) => { e.hidden = ans !== 'dd'; });
+    document.querySelectorAll('#newest-transfer').forEach((e) => { e.hidden = ans !== 'transfer'; });
+    document.querySelectorAll('#newest-waiting').forEach((e) => { e.hidden = !(q && ans === ''); });
   });
 
   // Tabs: one view for the person deciding, one for the person checking payments.
@@ -342,24 +387,24 @@
     el.replaceChildren();
     b.data.filter((r) => r.needs_you === 'Yes').forEach((r) => {
       const cur = mine[r.bill] || {};
-      const card = document.createElement('article'); card.className = 'vv-card vv-red'; card.id = 'bill-' + r.bill;
-      const k = document.createElement('p'); k.className = 'vv-kicker'; k.textContent = 'Needs your answer';
+      const card = document.createElement('article'); card.className = 'vv-card ' + (r.question && cur.answer ? 'vv-calm' : 'vv-red'); card.id = 'bill-' + r.bill;
+      const k = document.createElement('p'); k.className = 'vv-kicker'; k.textContent = r.question && cur.answer ? 'Answered' : 'Needs your answer';
       const h = document.createElement('h2'); h.className = 'vv-h2';
       const amt = document.createElement('span'); amt.className = 'vv-num';
       amt.dataset.source = 'bills'; amt.dataset.field = 'amount'; amt.dataset.where = 'bill=' + encodeURIComponent(r.bill);
       amt.textContent = vv.gbp(r.amount);
       const month = r.period_from ? d3.utcFormat('%B')(d3.utcParse('%Y-%m-%d')(r.period_from)) : '';
-      h.append(document.createTextNode(`${month} bill, `), amt);
+      h.append(document.createTextNode(`${month} bill: `), amt);
       const due = document.createElement('p'); due.className = 'vv-p';
-      due.append(document.createTextNode(`Due ${vv.date(r.due)}. `));
-      if (Number(r.days_overdue) > 0) { const l = document.createElement('span'); l.className = 'vv-late'; l.textContent = `${r.days_overdue} days ago.`; due.append(l); }
+      due.append(document.createTextNode(`Was due ${vv.date(r.due)}. `));
+      if (Number(r.days_overdue) > 0) { const l = document.createElement('span'); l.className = 'vv-late'; l.textContent = `That's ${r.days_overdue} days ago.`; due.append(l); }
       card.append(k, h, due);
 
       if (r.question) {
         // The only open question on this account: how it pays. The answer decides what to do.
         const q = document.createElement('p'); q.className = 'vv-p';
-        const qs = document.createElement('strong'); qs.textContent = 'How does this account pay Unicorn?';
-        q.append(qs, document.createTextNode(' We can\u2019t tell from the bills, and paying by transfer while a Direct Debit also runs would pay it twice.'));
+        const qs = document.createElement('strong'); qs.textContent = 'How do you pay Unicorn Water?';
+        q.append(qs);
         const row = document.createElement('div'); row.className = 'vv-answers';
         const opts = [['dd', 'By Direct Debit'], ['transfer', 'By bank transfer']];
         opts.forEach(([v, label]) => {
@@ -373,26 +418,19 @@
           const next = document.createElement('p');
           next.className = 'vv-next' + (cur.answer === 'transfer' ? ' vv-warn' : '');
           next.textContent = cur.answer === 'dd'
-            ? `Nothing to pay. Unicorn should have collected ${vv.gbp(r.amount)} on ${vv.date(r.due)}. Ask finance to check it left the bank, and we'll remember this account is on Direct Debit.`
-            : `Pay ${vv.gbp(r.amount)} now: it was due ${vv.date(r.due)}. Ask finance to make the transfer, and we'll remember this account pays by transfer.`;
-          card.append(next);
+            ? `Then nothing to pay: Unicorn takes it automatically. It's now on finance's list to check it left the bank.`
+            : `Then it needs paying: ${vv.gbp(r.amount)}. It's now on finance's list to pay by transfer.`;
+          const when = document.createElement('p'); when.className = 'vv-muted';
+          when.textContent = `Saved for everyone${cur.answered_at ? ' on ' + vv.date(cur.answered_at) : ''}. Picked the wrong one? Click it again to undo.`;
+          card.append(next, when);
         }
       } else {
         const todo = document.createElement('p'); todo.className = 'vv-next vv-warn'; todo.textContent = r.why; card.append(todo);
       }
       const foot = document.createElement('p'); foot.className = 'vv-muted';
-      foot.append(vv.viewBtn(r, 'See the bill', 'decisions'), document.createTextNode('   '));
-      const q2 = document.createElement('button'); q2.type = 'button'; q2.className = 'vv-link';
-      q2.textContent = cur.query ? 'Marked: something looks wrong (undo)' : 'Something looks wrong with this bill';
-      q2.addEventListener('click', () => vv.save(r.bill, { query: !cur.query }, cur));
-      foot.append(q2);
-      const why = document.createElement('details'); why.className = 'vv-why';
-      const s = document.createElement('summary'); s.textContent = 'Why we\u2019re asking';
-      const wp = document.createElement('p'); wp.textContent = r.why + (r.question ? ' ' + r.question : '');
-      why.append(s, wp);
+      foot.append(vv.viewBtn(r, 'See the bill', 'decisions'));
       card.append(foot);
       if (vv.isOpen(r, 'decisions')) card.append(vv.viewer(r));
-      card.append(why);
       el.append(card);
     });
   });
@@ -481,10 +519,33 @@
     const b = dash.data('bills');
     if (b.status !== 'ok') { el.replaceChildren(); return; }
     const mine = vv.mine();
-    const rows = b.data.filter((r) => r.paid_on).sort((a, c) => String(a.paid_on).localeCompare(String(c.paid_on)));
+    const answered = (r) => r.question && mine[r.bill] && mine[r.bill].answer;
+    const day = (r) => String(r.paid_on || r.due || '');
+    const rows = b.data.filter((r) => r.paid_on || answered(r)).sort((a, c) => day(a).localeCompare(day(c)));
     el.replaceChildren();
     rows.forEach((r) => {
       const cur = mine[r.bill] || {};
+      if (!r.paid_on) {
+        // The newest bill, after Hannah's answer: by Direct Debit it should have left on its due date; by transfer it's to pay.
+        const dd = cur.answer === 'dd';
+        const tr = document.createElement('tr'); tr.dataset.key = r.bill; if (cur.ticked) tr.className = 'vv-done';
+        const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.append(c); return c; };
+        td(r.usage_month || '—'); td(r.bill);
+        td(dd ? `${vv.date(r.due)}, by Direct Debit` : (cur.ticked ? 'Paid by transfer' : 'To pay by transfer'));
+        const amt = td(vv.gbp(r.amount), 'vv-r'); amt.dataset.source = 'bills'; amt.dataset.field = 'amount'; amt.dataset.where = 'bill=' + encodeURIComponent(r.bill);
+        const proof = td(''); proof.append(vv.viewBtn(r, 'See the bill', 'pay-rows'));
+        const tick = td(''); const lab = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox';
+        cb.checked = !!cur.ticked;
+        cb.setAttribute('aria-label', dd ? `Found the ${vv.gbp(r.amount)} Direct Debit for bill ${r.bill} on the bank statement` : `Paid ${vv.gbp(r.amount)} for bill ${r.bill} by transfer`);
+        cb.addEventListener('change', () => vv.save(r.bill, { ticked: cb.checked }, cur));
+        lab.append(cb, document.createTextNode(cur.ticked ? (dd ? ' Found' : ' Paid') : '')); tick.append(lab);
+        el.append(tr);
+        if (vv.isOpen(r, 'pay-rows')) {
+          const vr = document.createElement('tr'); const vc = document.createElement('td'); vc.colSpan = 6; vc.className = 'vv-viewcell';
+          vc.append(vv.viewer(r)); vr.append(vc); el.append(vr);
+        }
+        return;
+      }
       const tr = document.createElement('tr'); tr.dataset.key = r.bill; if (cur.ticked) tr.className = 'vv-done';
       const td = (text, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.append(c); return c; };
       td(r.usage_month || '—'); td(r.bill); td(vv.date(r.paid_on)); td(vv.gbp(r.paid), 'vv-r');
@@ -504,10 +565,12 @@
   dash.draw('others', (el) => {
     const b = dash.data('bills');
     if (b.status !== 'ok') { el.replaceChildren(); return; }
+    const mine = vv.mine();
     el.replaceChildren();
-    b.data.filter((r) => !r.paid_on).forEach((r) => {
+    b.data.filter((r) => !r.paid_on && !(r.question && mine[r.bill] && mine[r.bill].answer)).forEach((r) => {
       const li = document.createElement('li');
-      const what = r.needs_you === 'Yes' ? `newest bill, its payment will show on next month's bill`
+      const what = r.question ? `newest bill, waiting on Hannah to say how it's paid`
+        : r.needs_you === 'Yes' ? `newest bill, its payment will show on next month's bill`
         : r.kind === 'Credit note' ? 'credit note, cancels an earlier bill, nothing to pay'
         : r.counted === 'No' ? 'cancelled and replaced, never paid' : r.status.toLowerCase();
       li.append(document.createTextNode(`${r.bill}, ${vv.gbp(r.amount)}: ${what}  `), vv.viewBtn(r, 'See it', 'others'));

@@ -444,13 +444,14 @@ def test_real_overcharge_is_shown_as_money_and_kept_in_front():
     with tempfile.TemporaryDirectory() as t:
         write_workbook(b, Path(t) / "x.xlsx")
         wb = load_workbook(Path(t) / "x.xlsx")
-        rows = [[c.value for c in r] for r in wb["Worth a look"].iter_rows(min_row=5)]
-        mine = [r for r in rows if r[4] == d["document"]["document_number"]]
-        assert mine and all("charged correctly" not in str(r[3]) for r in mine)
-        assert sum(1 for r in mine if str(r[3]).startswith("£100.00 over")) == 1     # shown once, not three times
-        first_tab = [[c.value for c in r] for r in wb["To approve"].iter_rows(min_row=17)]
-        row = next(r for r in first_tab if r[6] == d["document"]["document_number"])
-        assert row[0] == "Query with supplier" and row[15] == "Yes"
+        found = [[c.value for c in r] for r in wb["Summary"].iter_rows()]
+        mine = [r for r in found if r[0] == d["document"]["document_number"]]
+        assert mine and all("charged correctly" not in str(r[1]) for r in mine)
+        assert sum(1 for r in mine if str(r[1]).startswith("£100.00 over")) == 1     # shown once, not three times
+        bills = [[c.value for c in r] for r in wb["Bills"].iter_rows(min_row=4)]
+        row = next(r for r in bills if r[1] == d["document"]["document_number"])
+        assert row[5] == "Query with supplier"
+        assert any(r[0] == d["document"]["document_number"] and r[3] == "Query it with the supplier" for r in found)
 
 
 def test_resaved_copy_of_a_bill_is_not_counted_twice():
@@ -511,18 +512,23 @@ def test_spreadsheet_summary_survives_sorting_and_new_rows():
         x = Path(t) / "x.xlsx"
         write_workbook(_run(), x)
         wb = load_workbook(x)
-        ws = wb["To approve"]
-        rows = [[ws.cell(r, c).value for c in range(1, 17)] for r in range(17, ws.max_row + 1)]
-        rows.sort(key=lambda r: -(r[1] or 0))                      # Hannah sorts by amount
-        for i, r in enumerate(rows, start=17):
+        assert wb.sheetnames == ["Summary", "Bills", "Checks"]
+        ws = wb["Bills"]
+        rows = [[ws.cell(r, c).value for c in range(1, 13)] for r in range(4, ws.max_row + 1)]
+        rows.sort(key=lambda r: -(r[3] or 0))                      # Hannah sorts by amount
+        for i, r in enumerate(rows, start=4):
             for c, v in enumerate(r, start=1):
                 ws.cell(i, c).value = v
-        yb = wb["Your bills"]
-        n = yb.max_row + 1                                         # and types in next month's bill
-        for c, v in {3: "20010472027", 11: 1160.00, 12: "Yes"}.items():
-            yb.cell(n, c).value = v
+        n = ws.max_row + 1                                         # and types in next month's bill
+        for c, v in {2: "20010472027", 4: 1160.00, 6: "To decide", 12: "Yes"}.items():
+            ws.cell(n, c).value = v
+        ws.cell(5, 10).value = "Yes"                               # finance ticks one payment
         wb.save(x)
         assert _json.loads(subprocess.run(["python3", recalc, str(x), "60"], capture_output=True, text=True).stdout)["status"] == "success"
-        v = load_workbook(x, data_only=True)
-        assert [v["To approve"][c].value for c in ("B5", "C5", "B6", "C6")] == [1, 1278.72, 23, 28973.38]
-        assert v["Your bills"]["K1"].value == pytest.approx(31412.10)
+        v = load_workbook(x, data_only=True)["Summary"]
+        nums = {r[0]: (r[1], r[2]) for r in v.iter_rows(values_only=True) if r[0]}
+        assert nums["All bills"] == (25, pytest.approx(31412.10))
+        assert nums["Paid: we found the payment"] == (23, pytest.approx(28973.38))
+        assert nums["Not paid yet, or not shown yet"] == (2, pytest.approx(2438.72))
+        assert nums["Ticked off on your bank statement"][0] == 1
+        assert nums["Cancelled bills and credit notes (not counted)"][0] == 4
