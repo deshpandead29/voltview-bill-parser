@@ -12,11 +12,11 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 | `outputs/Cloudberry water bills.xlsx` | The spreadsheet for Hannah. Tabs ordered by who uses them. Hannah's: **To approve** (only what needs her; the 27 bills already paid or cancelled are folded underneath, each with an Open link to the PDF), **Worth a look**, **Your bills**, **Usage trend**. Then grey evidence tabs for a checker: Bill details, Monthly, Charge lines, Meter readings, All checks. Run the CLI to copy the PDFs into `outputs/Bills/` so the links work |
 | `outputs/json/` | One JSON file per document, in the format the API returns |
 | `outputs/batch.json` | All documents plus the checks run across bills and the findings |
-| `outputs/cloudberry_layout_example/` | The same data in an example of the customer's own column layout (see `config/`) |
+| `outputs/cloudberry_layout_example/` | The same data in an example of the customer's own column layout (see `config/`). The custom-layout command below writes a fresh copy to `outputs/custom/` |
 | `schema/document.schema.json` | The output contract (JSON Schema) |
 | `docs/HOW_THIS_WORKS.md` | One page for Hannah's team: what we do, what we never do, how to check us, and the trust plan |
 | `docs/MANUAL_RUN.md` | What happened when the job was done by hand first, and what it changed |
-| `config/accounts.example.json` | Per-account settings the bills don't contain, such as payment method |
+| `config/accounts.example.json` | Per-account settings the bills don't contain, such as payment method. Copy it to `config/accounts.json` to use it: the API and CLI read that file, and without it every account's payment method is unknown, so unpaid bills are held with a question |
 | `docs/SPEC.md` | How the output is structured and why, the API, and the list of checks |
 | `docs/DOCUMENT_HANDLING.md` | What happens to each kind of document the parser might be sent |
 | `docs/AI_FALLBACK_LIVE_RUN.md` | The AI fallback run live on 4 bills: what it got right, and the 3 problems the live run exposed and their fixes |
@@ -25,7 +25,7 @@ It was built for Cloudberry Hospitality's 28 Unicorn Water documents, covering D
 | `docs/REVIEW_FIXES.md` | What three independent reviews (VoltView, Hannah, her bills checker) found, and what was fixed |
 | `voltview_bills/` | The code: `extract` → `templates/` or `ai_fallback` → `validate` → `insights` → `export_xlsx` |
 | `api.py` | A local HTTP API (FastAPI) |
-| `tests/` | 36 tests, the script that builds the awkward test files, and `tests/followup/` (documents from the review: an overcharge, a re-saved duplicate, a second site, a supplier letter, a scanned page, an underpayment) |
+| `tests/` | 61 tests (`test_robustness.py` holds the faults found in code review, each rebuilt from a sample bill), the script that builds the awkward test files, and `tests/followup/` (documents from the review: an overcharge, a re-saved duplicate, a second site, a supplier letter, a scanned page, an underpayment) |
 
 ## Run it
 

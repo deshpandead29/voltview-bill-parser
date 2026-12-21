@@ -95,17 +95,29 @@ Document text (pages separated by ==== PAGE n ====):
 """
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-_PHONE = re.compile(r"(?<!\d)(?:\+44\s?|0)\d{3,4}[\s-]?\d{3}[\s-]?\d{3,4}(?!\d)")
+# UK numbers in any common layout: 020 7946 0958, 0800 123 4567, 07700 900123, +44 (0)20 7946 0958.
+_PHONE = re.compile(r"(?<![\w])(?:\+44\s?(?:\(0\)\s?)?|\(?0)\d[\d\s()\-]{7,13}\d(?![\d])")
 _SORT_CODE = re.compile(r"\b\d{2}-\d{2}-\d{2}\b")
-_BANK_CONTEXT = re.compile(r"(?i)sort code|iban|swift|\bbic\b|bank")
+_SORT_CODE_SPACED = re.compile(r"\b\d{2} \d{2} \d{2}\b")
+# IBANs with or without spaces, e.g. GB29 NWBK 6016 1331 9268 19 or GB29NWBK60161331926819
+_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b")
+_BANK_CONTEXT = re.compile(r"(?i)sort code|\bsort\b|iban|swift|\bbic\b|bank|payee|pay (?:to|into)|account name")
 _LONG_NUMBER = re.compile(r"\b[A-Z]{0,4}\d[\d ]{5,}\d\b")
+
+
+def _phone(m):
+    digits = re.sub(r"\D", "", m.group(0))
+    if digits.startswith("44"):
+        digits = "0" + digits[2:].lstrip("0")
+    return "[PHONE]" if 10 <= len(digits) <= 11 else m.group(0)
 
 
 def redact(text: str) -> str:
     """Remove bank details, emails and phone numbers. Numbers are only removed
     near bank wording, so customer account and bill numbers survive."""
     text = _EMAIL.sub("[EMAIL]", text)
-    text = _PHONE.sub("[PHONE]", text)
+    text = _IBAN.sub("[REDACTED]", text)
+    text = _PHONE.sub(_phone, text)
     text = _SORT_CODE.sub("[REDACTED]", text)
     lines = text.splitlines()
     hot = 0
@@ -113,6 +125,7 @@ def redact(text: str) -> str:
         if _BANK_CONTEXT.search(line):
             hot = 4
         if hot:
+            line = _SORT_CODE_SPACED.sub("[REDACTED]", line)
             lines[i] = _LONG_NUMBER.sub("[REDACTED]", line)
             hot -= 1
     return "\n".join(lines)

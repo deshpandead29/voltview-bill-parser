@@ -3,6 +3,7 @@
 Money is stored as integer pence. Rates and quantities are stored as decimal
 strings exactly as printed, so nothing is lost to floating point.
 """
+import re
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -40,7 +41,8 @@ def pence_to_str(p: int | None) -> str:
 
 def parse_uk_date(text: str) -> date:
     """'01/03/2025' or '01 March 2025' -> date."""
-    text = text.strip()
+    text = " ".join(text.split())
+    text = re.sub(r"\bSept\b", "Sep", text, flags=re.I)   # "15 Sept 2026" is common on UK bills
     for fmt in ("%d/%m/%Y", "%d %B %Y", "%d %b %Y"):
         try:
             return datetime.strptime(text, fmt).date()

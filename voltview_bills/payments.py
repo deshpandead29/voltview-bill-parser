@@ -99,8 +99,10 @@ def assign_payment_status(docs: list[dict], as_of: date, accounts: dict | None =
             continue
         if doc["status"] == "cancelled":
             d["payment"] = {"status": "cancelled", "recommendation": "do_not_pay", "paid_on": None, "paid_pence": None,
-                            "reason": f"Cancelled by credit note {doc['links'].get('cancelled_by')}"
-                                      + (f" and replaced by bill {doc['links']['replaced_by']}." if doc["links"].get("replaced_by") else "."),
+                            "reason": (f"Cancelled by credit note {doc['links']['cancelled_by']}"
+                                       + (f" and replaced by bill {doc['links']['replaced_by']}." if doc["links"].get("replaced_by") else ".")
+                                       if doc["links"].get("cancelled_by")
+                                       else f"Replaced by bill {doc['links'].get('replaced_by')}. We haven't received the credit note."),
                             "evidence": None, "question": None}
             continue
         # A later bill that shows nothing owing from before means this one was settled,
@@ -109,7 +111,9 @@ def assign_payment_status(docs: list[dict], as_of: date, accounts: dict | None =
             (x for x in live if x is not d and x["document"].get("account_number") == acct
              and x["document"]["document_type"] == "invoice"
              and (x["document"].get("issue_date") or "") > (doc.get("issue_date") or "")
-             and x["account"].get("balance_brought_forward_pence") == 0
+             # nothing owing, or in credit: an overpayment carries forward as a credit, it doesn't unpay the bill
+             and x["account"].get("balance_brought_forward_pence") is not None
+             and x["account"]["balance_brought_forward_pence"] <= 0
              and x["account"].get("previous_balance_pence") is not None
              # a later bill whose own balance doesn't add up is no proof the earlier one was paid
              and not any(f["code"] == "BALANCE_DOES_NOT_ROLL" for f in x["validation"]["flags"])),
@@ -121,7 +125,9 @@ def assign_payment_status(docs: list[dict], as_of: date, accounts: dict | None =
                 "status": "settled", "recommendation": "do_not_pay", "paid_on": None, "paid_pence": None,
                 "reason": "Settled.",
                 "evidence": f"Bill {x['document']['document_number']} (issued {_fmt(x['document']['issue_date'])}) "
-                            "shows nothing owing from earlier bills (balance brought forward £0.00).",
+                            "shows nothing owing from earlier bills (balance brought forward "
+                            + (f"{pence_to_str(-x['account']['balance_brought_forward_pence'])} in credit)."
+                               if x["account"]["balance_brought_forward_pence"] < 0 else "£0.00)."),
                 "question": None,
             }
             continue
@@ -170,6 +176,9 @@ def missing_bill_checks(docs: list[dict], as_of: date) -> list[dict]:
     bills = [d for d in docs if d["document"]["document_type"] == "invoice"
              and d["document"].get("status") not in ("duplicate", "rejected", "needs_review")
              and d["document"].get("document_number", "").isdigit()]
+    # Bills we received but are holding for review aren't missing: they're in front of a person already.
+    held = {(d["document"].get("account_number"), int(d["document"]["document_number"])) for d in docs
+            if d["document"].get("status") == "needs_review" and (d["document"].get("document_number") or "").isdigit()}
     by_account = {}
     for d in bills:
         by_account.setdefault(d["document"].get("account_number"), []).append(d)
@@ -180,7 +189,7 @@ def missing_bill_checks(docs: list[dict], as_of: date) -> list[dict]:
         missing, jumps = [], []
         for a, b in zip(nums, nums[1:]):
             if 1 < b - a <= 6:
-                missing += list(range(a + 1, b))
+                missing += [n for n in range(a + 1, b) if (acct, n) not in held]
             elif b - a > 6:
                 jumps.append((a, b))
         for a, b in jumps:

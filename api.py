@@ -5,21 +5,26 @@
     POST /v1/batches/xlsx     many files -> the spreadsheet
     GET  /v1/schema           the JSON Schema for a document
 """
+import hmac
 import json
 import os
-from datetime import date
+import shutil
 import tempfile
+from datetime import date
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 
 from voltview_bills import __version__
 from voltview_bills.export_xlsx import write_workbook
-from voltview_bills.pipeline import parse_batch, parse_file, sort_key
+from voltview_bills.pipeline import parse_batch, parse_file_safely, sort_key
 
-MAX_BYTES = 20 * 1024 * 1024
+MAX_BYTES = 20 * 1024 * 1024          # per file
+MAX_FILES = 200                        # per batch
+MAX_BATCH_BYTES = 200 * 1024 * 1024    # per batch
 ROOT = Path(__file__).resolve().parent
 ACCOUNTS = ROOT / "config" / "accounts.json"
 app = FastAPI(title="VoltView bill parser", version=__version__,
@@ -28,17 +33,27 @@ app = FastAPI(title="VoltView bill parser", version=__version__,
 
 def require_key(x_api_key: Annotated[str | None, Header()] = None):
     expected = os.environ.get("VOLTVIEW_API_KEY")
-    if expected and x_api_key != expected:
+    if expected and not hmac.compare_digest((x_api_key or "").encode(), expected.encode()):
         raise HTTPException(status_code=401, detail="Missing or wrong X-API-Key header.")
 
 
 async def _read(files: list[UploadFile]) -> list[tuple[str, bytes]]:
-    out = []
+    """Read uploads in chunks and stop as soon as a limit is passed, so a huge upload
+    is refused without being held in memory first."""
+    if len(files) > MAX_FILES:
+        raise HTTPException(status_code=413, detail=f"Send at most {MAX_FILES} files at a time.")
+    out, total = [], 0
     for f in files:
-        data = await f.read()
-        if len(data) > MAX_BYTES:
-            raise HTTPException(status_code=413, detail=f"{f.filename} is over 20 MB.")
-        out.append((f.filename or "upload.pdf", data))
+        chunks, size = [], 0
+        while chunk := await f.read(1024 * 1024):
+            size += len(chunk)
+            total += len(chunk)
+            if size > MAX_BYTES:
+                raise HTTPException(status_code=413, detail=f"{f.filename} is over 20 MB.")
+            if total > MAX_BATCH_BYTES:
+                raise HTTPException(status_code=413, detail="These files are over 200 MB together. Send them in smaller batches.")
+            chunks.append(chunk)
+        out.append((f.filename or "upload.pdf", b"".join(chunks)))
     return out
 
 
@@ -55,7 +70,7 @@ def schema():
 @app.post("/v1/documents", dependencies=[Depends(require_key)])
 async def parse_one(file: UploadFile = File(...), ai: bool = Query(False, description="Allow the AI fallback")):
     (name, data), = await _read([file])
-    return parse_file(name, data, use_ai=ai)
+    return parse_file_safely(name, data, use_ai=ai)
 
 
 @app.post("/v1/batches", dependencies=[Depends(require_key)])
@@ -75,7 +90,14 @@ async def parse_many_xlsx(files: list[UploadFile] = File(...), ai: bool = Query(
         raise HTTPException(status_code=404, detail=f"No layout called {layout}.")
     batch = parse_batch(await _read(files), use_ai=ai, as_of=as_of, accounts_config=str(ACCOUNTS))
     batch["documents"].sort(key=sort_key)
-    tmp = Path(tempfile.mkdtemp()) / "water bills.xlsx"
-    write_workbook(batch, tmp, str(cfg))
+    folder = tempfile.mkdtemp(prefix="voltview-")
+    tmp = Path(folder) / "water bills.xlsx"
+    try:
+        write_workbook(batch, tmp, str(cfg))
+    except Exception:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    # The customer's workbook is deleted as soon as it has been sent: nothing is kept on the server.
     return FileResponse(tmp, filename="water bills.xlsx",
-                        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        background=BackgroundTask(shutil.rmtree, folder, ignore_errors=True))

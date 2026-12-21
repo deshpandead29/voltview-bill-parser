@@ -102,6 +102,12 @@ def usage_step_change(docs):
     }, series
 
 
+def _m3(v):
+    """Meter usage as printed: whole numbers stay ints, '12.345' stays exact."""
+    d = Decimal(str(v))
+    return int(d) if d == d.to_integral_value() else float(d)
+
+
 def estimate_accuracy(docs):
     out = []
     by_number = {d["document"]["document_number"]: d for d in docs}
@@ -114,8 +120,8 @@ def estimate_accuracy(docs):
         if old_last["to"]["type"] == "estimated" and new_last["to"]["type"] == "actual":
             out.append({
                 "period": d["document"]["period"]["start"][:7],
-                "estimated_m3": int(old_last["consumption_m3"]),
-                "actual_m3": int(new_last["consumption_m3"]),
+                "estimated_m3": _m3(old_last["consumption_m3"]),
+                "actual_m3": _m3(new_last["consumption_m3"]),
                 "overbilled_then_credited_pence": old["totals"]["gross_pence"] - new["totals"]["gross_pence"],
             })
     counted = _counted(docs)

@@ -359,6 +359,31 @@ def _bills_tab(wb, rows, cfg, bill_links, evidence=False):
     return bills
 
 
+def _strings_from(obj, out):
+    if isinstance(obj, str):
+        if obj.startswith("="):
+            out.add(obj)
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            _strings_from(v, out)
+    elif isinstance(obj, (list, tuple)):
+        for v in obj:
+            _strings_from(v, out)
+    return out
+
+
+def _neutralise_formulas(wb, batch):
+    """Text from a file (its name, or anything printed in it) that starts with '=' would be stored as a live
+    formula, e.g. =HYPERLINK(...) in a filename. Store those cells as plain text. Our own formulas never
+    come from the documents, so they're left alone."""
+    from_docs = _strings_from(batch, set())
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                if c.data_type == "f" and c.value in from_docs:
+                    c.data_type = "s"        # keep the text exactly as it was, just not as a formula
+
+
 def write_workbook(batch: dict, path, columns_config: str | None = None, bill_links: str | None = None):
     """bill_links: folder (relative to the spreadsheet) holding the bill PDFs, e.g. 'Bills/'. Adds 'Open' links.
 
@@ -604,5 +629,6 @@ def write_workbook(batch: dict, path, columns_config: str | None = None, bill_li
         sheet.sheet_properties.pageSetUpPr.fitToPage = True
         sheet.page_setup.fitToWidth = 1
         sheet.page_setup.fitToHeight = 0
+    _neutralise_formulas(wb, batch)
     wb.save(path)
     return path

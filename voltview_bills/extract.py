@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 
 import pdfplumber
 from pypdf import PdfReader
-from pypdf.errors import PdfReadError
 
 
 class UnreadableDocument(Exception):
@@ -68,13 +67,28 @@ def open_document(filename: str, data: bytes, allow_scanned: bool = False) -> Pd
         raise UnreadableDocument("NOT_A_PDF", "The file is not a PDF.")
     try:
         reader = PdfReader(io.BytesIO(data))
-        if reader.is_encrypted:
+        if reader.is_encrypted and not reader.decrypt(""):
+            # Many supplier PDFs are locked against editing but open without a password.
+            # Only a PDF that needs a password to open is refused.
             raise UnreadableDocument("PASSWORD_PROTECTED", "The PDF is password protected.")
-    except PdfReadError as e:
+    except UnreadableDocument:
+        raise
+    except Exception as e:      # pypdf raises several kinds of error on damaged files
         raise UnreadableDocument("CORRUPT_PDF", f"The PDF could not be opened: {e}")
-    pdf = pdfplumber.open(io.BytesIO(data))
-    doc = PdfDoc(filename=filename, data=data, sha256=sha, page_count=len(pdf.pages), _pdf=pdf)
-    text_chars = sum(len(doc.text(i).strip()) for i in range(doc.page_count))
+    pdf = None
+    try:
+        pdf = pdfplumber.open(io.BytesIO(data), password="")
+        doc = PdfDoc(filename=filename, data=data, sha256=sha, page_count=len(pdf.pages), _pdf=pdf)
+        if doc.page_count == 0:
+            raise ValueError("it has no pages")
+        text_chars = sum(len(doc.text(i).strip()) for i in range(doc.page_count))
+    except Exception as e:      # damage pypdf tolerated but pdfminer can't read: refuse the file, not the request
+        if pdf is not None:        # not "if pdf:", which asks a damaged file for its page count again
+            try:
+                pdf.close()
+            except Exception:
+                pass
+        raise UnreadableDocument("CORRUPT_PDF", f"The PDF could not be read: {str(e)[:120] or type(e).__name__}")
     if text_chars < 50 and not allow_scanned:
         doc.close()
         raise UnreadableDocument(

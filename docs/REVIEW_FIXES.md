@@ -28,6 +28,32 @@ Three reviews were run independently, each doing every step its person would. On
 | Hannah | Excel might not show the + to unfold the paid bills | The sheet now declares its outline depth and marks the folded group | |
 | VoltView | Rotated or upside-down pages blamed on a missing page or a new layout; "72 bills missing" after a re-bill; the raw SDK error shown when the AI isn't set up | Names the turned page; treats a big jump in bill numbers as a new numbering run; plain message | |
 
+## Second round: two code reviews of the parser and the API
+
+Two more reviews tried to break the code itself rather than the spreadsheet: one followed the README from scratch and attacked every endpoint, the other attacked the parser with altered copies of the sample bills. Every finding below was reproduced before it was fixed, and each has a test in `tests/test_robustness.py` that rebuilds the awkward file from a real sample. On Hannah's 28 documents the output is unchanged, field for field.
+
+| Problem | Fix |
+|---|---|
+| A damaged PDF crashed the request, or the whole batch, with HTTP 500 (40 of 169 corrupted copies of one bill) | Any failure while opening or reading a PDF rejects that file as `CORRUPT_PDF`. Each file in a batch is also parsed behind its own safety net (`PARSER_ERROR`), so one file can't stop the rest |
+| A date the template couldn't read ("01 Sept 2026", "31 June 2026") crashed with HTTP 500 | "Sept" is read. Impossible dates hold the bill for review with the value named |
+| A decimal meter reading ("83.5") crashed the batch summary | Usage is summed as exact decimals |
+| A bill with no "Please pay" line crashed the summary | A missing amount to pay is a required field: the bill goes to query, not pay |
+| An overpaid bill, with the credit carried to the next bill, was marked unpaid and held (or "pay now" for a bank-transfer account) | A later bill showing nothing owing, or a credit, settles the earlier one |
+| Without its credit note, a cancelled bill was counted next to its replacement (+£1,152.89) | A replacement that names the bill it replaces cancels it, with a warning that the credit note hasn't arrived |
+| A credit note for part of a bill cancelled the whole bill | A partial credit doesn't cancel. The bill stays counted and goes to query |
+| An altered copy with the same totals, listed first, was counted and the real bill marked a duplicate | Copies only match if every line and reading matches. Otherwise both are held |
+| Two bills saved in one PDF: the second was silently dropped | Held, naming the pages where each bill starts |
+| Pages 2 and 3 swapped lost the payment evidence with no warning | The printed page numbers are checked |
+| A bill held for review was also reported as "missing" | Held bills don't count as missing |
+| PDFs locked against editing, but opening without a password, were rejected | Read normally. Only PDFs that need a password to open are refused |
+| Some phone numbers, IBANs and bank account numbers survived the scrubbing before the AI step | UK numbers in every common layout, IBANs with or without spaces, and bank details introduced as "sort" or "pay to" are removed. Bill and account numbers still survive |
+| A filename such as `=HYPERLINK(...)` became a live formula in the spreadsheet | Text from a document is always stored as text |
+| `/v1/batches/xlsx` left every customer's workbook in the server's temp folder | Deleted as soon as it's sent |
+| An upload was read whole into memory before the 20 MB check; no limit on files per batch | Read in chunks and refused as soon as it passes 20 MB; at most 200 files and 200 MB a batch |
+| API key compared with `!=` | Constant-time comparison |
+
+Still open: payments are de-duplicated by account, date and amount, so two genuine payments of the same amount on the same day would count as one. That leaves a bill held, never wrongly paid.
+
 ## Not changed
 
 - The links to the bills only work when the spreadsheet sits next to its Bills folder (the zip keeps them together). Opening it from inside the zip or an email preview breaks them. Hosting the bills would fix this.

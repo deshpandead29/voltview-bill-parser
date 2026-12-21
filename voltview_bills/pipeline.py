@@ -9,6 +9,7 @@ without being checked against the bill's own arithmetic.
 import os
 import re
 from datetime import date
+from decimal import Decimal
 
 from . import __version__
 from .extract import UnreadableDocument, open_document
@@ -84,10 +85,25 @@ def parse_file(filename: str, data: bytes, use_ai: bool | None = None) -> dict:
 
     try:
         template = find_template(pdf)
+        starts = template.first_pages(pdf) if template and hasattr(template, "first_pages") else []
+        if len(starts) > 1:
+            out = _empty(filename, sha, pdf.page_count, "invoice", "needs_review")
+            out["document"]["supplier"] = template.SUPPLIER
+            out["extraction"]["method"] = f"template:{template.TEMPLATE_ID}"
+            out["validation"]["flags"].append(flag(
+                "SEVERAL_DOCUMENTS_IN_FILE", "error",
+                f"This file holds {len(starts)} bills or credit notes (they start on pages "
+                + ", ".join(map(str, starts)) + "). We read one document per file, so none of them were counted.",
+                "Save each bill as its own PDF and send them again.",
+            ))
+            return out
         if template:
             try:
                 parsed = template.parse(pdf)
-            except TemplateMismatch as e:
+            except (TemplateMismatch, ValueError) as e:
+                # ValueError: a value we found but couldn't read, such as the date "31 June 2026"
+                if not isinstance(e, TemplateMismatch):
+                    e = TemplateMismatch([f"a value we could read ({str(e)[:100]})"])
                 out = _empty(filename, sha, pdf.page_count, "invoice", "needs_review")
                 out["document"]["supplier"] = template.SUPPLIER
                 out["extraction"]["method"] = f"template:{template.TEMPLATE_ID}"
@@ -202,12 +218,28 @@ def parse_file(filename: str, data: bytes, use_ai: bool | None = None) -> dict:
     return doc
 
 
+def parse_file_safely(filename: str, data: bytes, use_ai: bool | None) -> dict:
+    """One file that breaks the parser in a way nobody foresaw is held for a person,
+    and the rest of the batch still goes through."""
+    try:
+        return parse_file(filename, data, use_ai)
+    except Exception as e:
+        import hashlib
+        out = _empty(filename, hashlib.sha256(data).hexdigest(), None, "unknown", "needs_review")
+        out["validation"]["flags"].append(flag(
+            "PARSER_ERROR", "error",
+            f"Something in this file stopped us reading it ({type(e).__name__}: {str(e)[:100]}).",
+            "A person at VoltView will enter it. Nothing from this file was added to your figures.",
+        ))
+        return out
+
+
 def parse_batch(files: list[tuple[str, bytes]], use_ai: bool | None = None, as_of: date | None = None,
                 accounts_config: str | None = None) -> dict:
     """as_of: the date "overdue" and "late" are judged against (default: today).
     accounts_config: per-account settings such as payment method (config/accounts.json)."""
     as_of = as_of or date.today()
-    docs = [parse_file(name, data, use_ai) for name, data in files]
+    docs = [parse_file_safely(name, data, use_ai) for name, data in files]
     readable = [d for d in docs if d["document"]["status"] not in ("rejected",) and d["document"].get("period")]
     account_flags = check_batch(readable)
     account_flags += assign_payment_status(readable, as_of, load_accounts(accounts_config))
@@ -240,13 +272,14 @@ def parse_batch(files: list[tuple[str, bytes]], use_ai: bool | None = None, as_o
         "credit_notes": sum(1 for d in docs if d["document"]["status"] == "credit_note"),
         "duplicates_ignored": sum(1 for d in docs if d["document"]["status"] == "duplicate"),
         "needs_review": sum(1 for d in docs if d["validation"]["status"] == "needs_review"),
-        "total_billed_pence": sum(d["totals"]["gross_pence"] for d in counted),
-        "total_water_m3": str(sum(int(r["consumption_m3"]) for d in counted for r in d["meter_reads"])),
+        "total_billed_pence": sum(d["totals"].get("gross_pence") or 0 for d in counted),
+        "total_water_m3": str(sum((Decimal(str(r["consumption_m3"])) for d in counted for r in d["meter_reads"]),
+                                  Decimal(0))),
         "as_of": as_of.isoformat(),
         "to_pay": len(rec("pay")),
-        "to_pay_pence": sum(d["account"]["amount_due_pence"] for d in rec("pay")),
+        "to_pay_pence": sum(d["account"].get("amount_due_pence") or 0 for d in rec("pay")),
         "on_hold": len(rec("hold")),
-        "on_hold_pence": sum(d["account"]["amount_due_pence"] for d in rec("hold")),
+        "on_hold_pence": sum(d["account"].get("amount_due_pence") or 0 for d in rec("hold")),
         "to_query": len(rec("query")),
         "already_paid": sum(1 for d in docs if d.get("payment", {}).get("status") == "paid"),
     }

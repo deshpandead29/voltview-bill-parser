@@ -37,9 +37,31 @@ def _find(pattern: str, text: str, flags=0):
     return m.group(1).strip() if m else None
 
 
+def first_pages(doc: PdfDoc) -> list[int]:
+    """1-based numbers of the pages that start a Unicorn document. More than one means
+    several bills were saved into one file."""
+    out = []
+    for i in range(doc.page_count):
+        t = doc.text(i)
+        if "UNICORN WATER" in t and re.search(r"Page 1 of \d", t) and ("Bill number" in t or "Credit note" in t):
+            out.append(i + 1)
+    return out
+
+
 def parse(doc: PdfDoc) -> dict:
     p1 = doc.text(0)
     missing: list[str] = []
+
+    # Pages must be in their printed order: page 3 holds the payments, page 4 the charges.
+    printed = []
+    for i in range(min(doc.page_count, 4)):
+        m = re.search(r"Page (\d+) of (\d+)", doc.text(i))
+        printed.append(int(m.group(1)) if m else None)
+    if None not in printed and printed != list(range(1, len(printed) + 1)):
+        gone = [n for n in range(1, 5) if n not in printed]
+        raise TemplateMismatch([f"page {', '.join(map(str, gone))} (it's missing from the file)" if gone else
+                                "the pages in their printed order (the file has them as "
+                                + ", ".join(map(str, printed)) + ")"])
 
     is_credit = bool(re.search(r"^Credit note\s+\d", p1, re.M))
     number = _find(r"(?:Bill number|Credit note)\s+(\d{6,})", p1)

@@ -69,6 +69,13 @@ def check_document(doc: dict) -> list[dict]:
                 "A person at VoltView will read it from the PDF before this goes into your figures.",
                 field=f"document.{key}",
             ))
+    if not is_credit and doc.get("account", {}).get("amount_due_pence") is None:
+        flags.append(flag(
+            "REQUIRED_FIELD_MISSING", "error",
+            "We couldn't find the amount to pay on this bill.",
+            "A person at VoltView will read it from the PDF. Don't pay it until then.",
+            field="account.amount_due_pence",
+        ))
 
     # 1. Each line: rate x quantity = amount
     corrected_by_service = defaultdict(int)
@@ -348,8 +355,13 @@ def check_batch(docs: list[dict]) -> list[dict]:
     def fingerprint(x):
         # What makes two files the same bill, whatever their bytes (a re-download, a re-save, a scan of the PDF).
         d, t, a = x["document"], x.get("totals", {}), x.get("account", {})
+        # Every line and reading counts: a copy with one line changed but the same totals is not "the same bill".
+        lines = tuple((c.get("description"), c.get("quantity"), c.get("unit_rate_gbp"), c.get("net_pence"),
+                       c.get("gross_pence")) for c in x.get("charges", []))
+        reads = tuple((r["meter_serial"], r["from"]["value"], r["to"]["value"], r["consumption_m3"])
+                      for r in x.get("meter_reads", []))
         return (d.get("document_type"), d.get("account_number"), d.get("issue_date"), (d.get("period") or {}).get("start"),
-                (d.get("period") or {}).get("end"), t.get("gross_pence"), a.get("amount_due_pence"))
+                (d.get("period") or {}).get("end"), t.get("gross_pence"), a.get("amount_due_pence"), lines, reads)
 
     for (supplier, number), group in by_number.items():
         group = [g for g in group if g["document"]["status"] != "duplicate"]
@@ -400,22 +412,49 @@ def check_batch(docs: list[dict]) -> list[dict]:
                 expected=target,
             ))
             continue
-        inv["document"]["status"] = "cancelled"
-        inv["document"]["links"]["cancelled_by"] = cn["document"]["document_number"]
-        if abs(cn["totals"]["gross_pence"] + inv["totals"]["gross_pence"]) > TOLERANCE_PENCE:
+        cn_gross, inv_gross = cn["totals"].get("gross_pence") or 0, inv["totals"].get("gross_pence") or 0
+        if abs(cn_gross + inv_gross) > TOLERANCE_PENCE:
+            # A credit for part of the bill doesn't cancel it. The bill stays counted and goes to query,
+            # so a small credit can't quietly wipe a large bill out of the figures.
+            short = inv_gross + cn_gross
             cn["validation"]["flags"].append(flag(
                 "CREDIT_NOTE_AMOUNT_MISMATCH", "error",
-                f"This credit note is for {pence_to_str(abs(cn['totals']['gross_pence']))} but says it cancels bill "
-                f"{target} in full, which was {pence_to_str(inv['totals']['gross_pence'])}.",
+                f"This credit note is for {pence_to_str(abs(cn_gross))} but says it cancels bill "
+                f"{target} in full, which was {pence_to_str(inv_gross)}.",
                 "Ask the supplier to explain the difference.",
-                expected=inv["totals"]["gross_pence"], found=abs(cn["totals"]["gross_pence"]),
+                expected=inv_gross, found=abs(cn_gross), money_pence=short, charged_correctly=None,
             ))
+            inv["validation"]["flags"].append(flag(
+                "PARTLY_CREDITED", "error",
+                f"Credit note {cn['document']['document_number']} credits {pence_to_str(abs(cn_gross))} of this bill's "
+                f"{pence_to_str(inv_gross)}, so on its own it doesn't cancel this bill. Unless a replacement bill says "
+                "otherwise, the full bill stays in your figures.",
+                "Ask the supplier whether the bill is cancelled, and for a replacement or the rest of the credit.",
+                money_pence=short, charged_correctly=None,
+            ))
+            continue
+        inv["document"]["status"] = "cancelled"
+        inv["document"]["links"]["cancelled_by"] = cn["document"]["document_number"]
     for inv in invoices.values():
         replaces = inv["document"]["links"].get("replaces")
         if replaces:
             inv["document"]["status"] = "replacement"
             if replaces in invoices:
-                invoices[replaces]["document"]["links"]["replaced_by"] = inv["document"]["document_number"]
+                old_bill = invoices[replaces]
+                old_bill["document"]["links"]["replaced_by"] = inv["document"]["document_number"]
+                credited = any(c["document"]["links"].get("cancels") == replaces for c in live
+                               if c["document"]["document_type"] == "credit_note")
+                if old_bill["document"]["status"] in ("current", "replacement"):
+                    # The replacement says the old bill was cancelled. Without its credit note the old bill
+                    # would otherwise be counted alongside its replacement.
+                    old_bill["document"]["status"] = "cancelled"
+                    if not credited:
+                        old_bill["validation"]["flags"].append(flag(
+                            "CREDIT_NOTE_NOT_RECEIVED", "warning",
+                            f"Bill {inv['document']['document_number']} says it replaces this bill, so we've treated this "
+                            "one as cancelled. We haven't received the credit note that cancels it.",
+                            "Ask the supplier for the credit note, so the account balance can be checked.",
+                        ))
             else:
                 inv["validation"]["flags"].append(flag(
                     "REPLACED_BILL_MISSING", "info",
